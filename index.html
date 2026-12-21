@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="ban_quyen.js"></script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#173a2e">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lớp của Cô Mai</title>
+<meta name="claude:search" content="Ứng dụng học tập lớp 1 đến lớp 12 với cô giáo AI hoạt hình đứng giữa màn hình trò chuyện cùng học sinh. Luyện Toán, Vật lý, Hóa học, Ngữ văn và Tư duy logic theo 7 cấp, từ cơ bản đến thi học sinh giỏi quốc gia, câu hỏi viết bằng phấn trên bảng đen. Học sinh có thể hỏi bài, xin gợi ý, nhờ cô ra đề mới và chấm đoạn văn. Giống một lớp học ảo hay gia sư AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600&family=Patrick+Hand&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+/* VOICE everyday learning, warm and lively for children and teenagers
+   IDEA a Vietnamese classroom: chalkboard on the wall, a wooden podium, a teacher in áo dài
+   PICTURE Cô Mai drawn in SVG standing on the podium in the middle, talking in a speech bubble
+   COLOUR sunlit wall, chalkboard green, áo dài blue, tomato accent
+   TYPE Baloo 2 headings, Be Vietnam Pro text, Patrick Hand chalk writing
+   LAYOUT laptop: board | teacher | ladder + chat; 720px: teacher row on top; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fbe6ae,#1c1913);--ink:light-dark(#2a1f12,#f3ead8);--mute:light-dark(#6b5434,#c2b291);--card:light-dark(#fffaf0,#2a251c);--line:light-dark(#e3c98d,#3f3628);--top:light-dark(#173a2e,#0e261e);--board:#1f4a3b;--chalk:#f4f1e6;--chalk2:#ffe58a;--wood:light-dark(#c4854a,#7d4f2a);--wood2:light-dark(#9a5f2e,#5a361b);--acc:light-dark(#d4402a,#ff7a5c);--ao:#2f7fc1;--ok:#9be88f;--bad:#ffa08f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--top);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;padding:12px max(2.4vw,16px)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font:800 clamp(24px,2.6vw,32px)/1.05 "Baloo 2",system-ui,sans-serif;letter-spacing:-.01em}
+.pick{display:flex;align-items:center;gap:8px}
+.pick>span{font-weight:600;opacity:.8}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:2px}
+.chip{flex:none;min-width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);font:700 17px "Baloo 2",sans-serif;color:#fff}
+.chip[aria-pressed=true],.sub[aria-pressed=true]{background:var(--chalk2);color:#173a2e;border-color:var(--chalk2)}
+.subs{display:flex;flex-wrap:wrap;gap:6px}
+.sub{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);font-weight:600;color:#fff}
+.sub:disabled{opacity:.35;cursor:not-allowed}
+.stage{display:grid;gap:clamp(14px,2vw,24px);grid-template-columns:minmax(0,1.2fr) minmax(250px,300px) minmax(0,.9fr);grid-template-areas:"board teach side";max-width:1440px;margin:0 auto;padding:clamp(14px,2.4vw,28px) max(2.4vw,16px)}
+.board{grid-area:board;background:var(--board);color:var(--chalk);border:12px solid var(--wood);border-bottom-width:20px;border-radius:10px;padding:clamp(16px,2.4vw,28px);box-shadow:inset 0 0 70px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:16px;min-height:430px}
+.bmeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font:19px "Patrick Hand",cursive;color:var(--chalk2)}
+.bmeta small{font:15px "Be Vietnam Pro",sans-serif;color:#cfe0d6}
+.bq{margin:0;font:clamp(23px,2.3vw,30px)/1.3 "Patrick Hand",cursive;white-space:pre-line}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.op{display:flex;gap:10px;align-items:center;min-height:56px;padding:8px 14px;border:2px dashed rgba(244,241,230,.5);border-radius:12px;background:rgba(255,255,255,.04);color:var(--chalk);font:21px/1.25 "Patrick Hand",cursive;text-align:left}
+.op:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.op:disabled{cursor:default}
+.op b{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:700 16px "Baloo 2",sans-serif}
+.op.ok{border:2px solid var(--ok);color:var(--ok);background:rgba(155,232,143,.1)}
+.op.no{border-color:var(--bad);color:var(--bad)}
+.op.no span{text-decoration:line-through}
+.bex{margin:0;padding:12px 14px;border-left:4px solid var(--chalk2);background:rgba(0,0,0,.18);font:20px/1.35 "Patrick Hand",cursive;color:var(--chalk2);white-space:pre-line}
+.bact{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.bb{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--chalk2);color:#173a2e;font-weight:600}
+.bb.ghost{background:transparent;color:var(--chalk);border:2px solid rgba(244,241,230,.5)}
+.bb:disabled{opacity:.5;cursor:wait}
+.teach{grid-area:teach;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:10px 10px 0;border-radius:18px;background:linear-gradient(transparent calc(100% - 58px),var(--wood) calc(100% - 58px),var(--wood) calc(100% - 40px),var(--wood2) calc(100% - 40px))}
+#cm{display:block;width:100%;max-width:270px;height:auto;overflow:visible;margin-bottom:30px}
+.bubble{position:relative;width:100%;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px 12px;box-shadow:0 6px 0 rgba(0,0,0,.06)}
+.bubble::after{content:"";position:absolute;width:18px;height:18px;background:var(--card);left:50%;bottom:-11px;transform:translateX(-50%) rotate(45deg);border-right:2px solid var(--line);border-bottom:2px solid var(--line)}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.bhead b{font:800 18px "Baloo 2",sans-serif;color:var(--acc)}
+#btext{margin:0;min-height:3.1em;white-space:pre-wrap}
+.spk{min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.spk[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.side{grid-area:side;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.panel h2{margin:0 0 8px;font:800 20px/1.1 "Baloo 2",sans-serif}
+.ladder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rung{width:100%;min-height:44px;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;text-align:left}
+.rung i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font:700 14px "Baloo 2",sans-serif}
+.rung small{color:var(--mute);font-size:13px;white-space:nowrap}
+.rung[aria-current=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rung[aria-current=true] small{color:#fff}
+.rung[aria-current=true] i{background:#fff;color:var(--acc)}
+.rung:disabled{opacity:.5;cursor:not-allowed}
+.dots{display:inline-flex;gap:3px}
+.dots u{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;text-decoration:none}
+.dots u.on{background:currentColor}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats b{display:block;font:800 26px/1.1 "Baloo 2",sans-serif;color:var(--acc)}
+.stats span{font-size:13px;color:var(--mute)}
+.modes{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.mode{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px}
+.mode[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
+.log{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;margin-bottom:8px}
+.msg{padding:8px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap;font-size:15px}
+.msg.hs{align-self:flex-end;background:color-mix(in srgb,var(--ao) 20%,var(--card))}
+.msg.co{align-self:flex-start;background:color-mix(in srgb,var(--chalk2) 38%,var(--card))}
+.chatf{display:flex;gap:8px;align-items:flex-end}
+.chatf textarea{flex:1;min-height:48px;max-height:180px;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.send{min-height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:600}
+.send:disabled{opacity:.5}
+.note{margin:6px 0 0;font-size:13px;color:var(--mute)}
+#cm .m{display:none}
+#cm[data-mood=idle] .m-idle,#cm[data-mood=think] .m-idle,#cm[data-mood=happy] .m-happy,#cm[data-mood=sad] .m-sad{display:inline}
+#cm.talk .m{display:none}
+#cm.talk .m-talk{display:inline;transform-box:fill-box;transform-origin:center;animation:talk .2s infinite alternate}
+#cm .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}
+#cm .brows{transition:transform .3s}
+#cm[data-mood=think] .brows,#cm[data-mood=happy] .brows{transform:translateY(-3px)}
+#cm #arm{transform-box:view-box;transform-origin:92px 166px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+#cm.talk #arm{transform:rotate(52deg)}
+#cm[data-mood=happy] #arm{transform:rotate(128deg)}
+#cm[data-mood=think] #arm{transform:rotate(18deg)}
+#cm .body{animation:breathe 4s ease-in-out infinite}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1.1)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes breathe{50%{transform:translateY(1.5px)}}
+@media(prefers-reduced-motion:reduce){#cm *{animation:none!important;transition:none!important}}
+@media(max-width:1080px){.stage{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"teach teach" "board side"}.teach{flex-direction:row;align-items:flex-end;justify-content:center;gap:16px}#cm{width:170px;flex:none;order:-1}.bubble{max-width:540px;margin-bottom:66px}.bubble::after{left:-11px;bottom:26px;transform:rotate(45deg);border-right:0;border-bottom:2px solid var(--line);border-left:2px solid var(--line)}}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"teach" "board" "side"}#cm{width:112px;margin-bottom:34px}.teach{gap:10px;padding:8px 6px 0}.bubble{margin-bottom:60px;padding:10px 12px}.board{min-height:0;border-width:8px;border-bottom-width:14px}.top{gap:10px 16px}}
+@media(max-width:460px){.opts{grid-template-columns:minmax(0,1fr)}.bubble{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="6" width="34" height="24" rx="3" fill="#1f4a3b" stroke="#c4854a" stroke-width="3"/><path d="M10 22 Q14 12 18 22 M22 14 L30 14 M22 19 L28 19" stroke="#f4f1e6" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 30 L9 37 M28 30 L31 37" stroke="#c4854a" stroke-width="3" stroke-linecap="round"/></svg>
+    <h1>Lớp của Cô Mai</h1>
+  </div>
+  <div class="pick"><span>Lớp</span><div class="scroll" id="grades"></div></div>
+  <nav class="subs" id="subs" aria-label="Môn học"></nav>
+</header>
+
+<main class="stage">
+  <section class="board" aria-live="polite">
+    <div class="bmeta"><span id="meta">Lớp 6 · Toán · Cơ bản</span><small id="src"></small></div>
+    <p class="bq" id="q">Đang chuẩn bị câu hỏi…</p>
+    <div class="opts" id="opts"></div>
+    <p class="bex" id="ex" hidden></p>
+    <div class="bact">
+      <button class="bb ghost" id="hint">Gợi ý</button>
+      <button class="bb" id="next">Bỏ qua</button>
+      <button class="bb ghost" id="aiq" hidden>Cô ra đề mới</button>
+      <button class="bb ghost" id="deep" hidden>Cô giảng kỹ hơn</button>
+    </div>
+  </section>
+
+  <section class="teach">
+    <div class="bubble">
+      <div class="bhead"><b>Cô Mai</b><button class="spk" id="spk" aria-pressed="false" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5q2 2.5 0 5M12.8 3.8q3.4 4.2 0 8.4" stroke="currentColor" fill="none" stroke-width="1.4" stroke-linecap="round"/></svg><span>Đọc to</span></button></div>
+      <p id="btext">Chào em!</p>
+    </div>
+    <svg id="cm" viewBox="0 0 260 440" data-mood="idle" role="img" aria-label="Cô Mai, cô giáo AI, đứng trên bục giảng">
+      <defs>
+        <linearGradient id="gao" x1="0" x2="1"><stop offset="0" stop-color="#4196da"/><stop offset="1" stop-color="#2465a5"/></linearGradient>
+        <linearGradient id="gsk" x1="0" x2="1"><stop offset="0" stop-color="#f8d4b2"/><stop offset="1" stop-color="#eab78f"/></linearGradient>
+        <pattern id="lotus" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="15" r="2" fill="#fff" opacity=".55"/><path d="M13 6q4 4 0 8q-4-4 0-8z" fill="#fff" opacity=".35"/></pattern>
+      </defs>
+      <ellipse cx="130" cy="428" rx="76" ry="8" fill="#000" opacity=".2"/>
+      <g class="body">
+        <path d="M80 100Q74 36 130 32Q186 36 180 100L188 236Q130 256 72 236Z" fill="#1d1410"/>
+        <path d="M98 300L94 420L124 420L130 320L136 420L166 420L162 300Z" fill="#fbfaf6" stroke="#d8d0c0"/>
+        <ellipse cx="108" cy="422" rx="16" ry="6" fill="#7a2d22"/><ellipse cx="152" cy="422" rx="16" ry="6" fill="#7a2d22"/>
+        <path d="M98 262L162 262L184 402L76 402Z" fill="#1d5891"/>
+        <path d="M104 262L156 262L168 410L92 410Z" fill="url(#gao)"/>
+        <path d="M104 262L156 262L168 410L92 410Z" fill="url(#lotus)"/>
+        <path d="M90 162Q130 150 170 162L174 214Q166 240 158 264L102 264Q94 240 86 214Z" fill="url(#gao)"/>
+        <path d="M90 162Q130 150 170 162L174 214Q166 240 158 264L102 264Q94 240 86 214Z" fill="url(#lotus)"/>
+        <path d="M104 262L156 262" stroke="#1d5891" stroke-width="3"/>
+        <rect x="120" y="126" width="20" height="32" rx="8" fill="url(#gsk)"/>
+        <path d="M115 148L145 148L145 160Q130 167 115 160Z" fill="#1d5891"/>
+        <path d="M160 162Q178 160 184 176L192 236L172 244Z" fill="#2b74b8"/>
+        <g transform="rotate(-10 166 248)"><rect x="146" y="222" width="38" height="48" rx="3" fill="#d4402a"/><rect x="151" y="225" width="31" height="42" fill="#fff4d6"/><rect x="146" y="222" width="6" height="48" fill="#a3301f"/><path d="M157 236h20M157 244h16M157 252h18" stroke="#c9b48a" stroke-width="2"/></g>
+        <circle cx="180" cy="245" r="7.5" fill="url(#gsk)"/>
+        <ellipse cx="88" cy="104" rx="6" ry="9" fill="#ebbd97"/><ellipse cx="172" cy="104" rx="6" ry="9" fill="#ebbd97"/>
+        <ellipse cx="130" cy="98" rx="43" ry="50" fill="url(#gsk)"/>
+        <path d="M86 98Q80 44 130 44Q182 44 175 98Q168 70 146 63Q128 80 98 76Q90 86 86 98Z" fill="#241913"/>
+        <path d="M86 92Q78 150 90 204L98 200Q90 150 94 98Z" fill="#241913"/>
+        <path d="M174 92Q182 150 170 204L162 200Q170 150 166 98Z" fill="#241913"/>
+        <circle cx="163" cy="62" r="6" fill="#d4402a"/><circle cx="163" cy="62" r="2.4" fill="#ffd2c6"/>
+        <g class="brows" fill="none" stroke="#3a2618" stroke-width="2.6" stroke-linecap="round"><path d="M104 83Q113 78 122 83"/><path d="M138 83Q147 78 156 83"/></g>
+        <g class="eye"><ellipse cx="113" cy="100" rx="4.5" ry="6" fill="#2a1a12"/><circle cx="114.6" cy="97.6" r="1.6" fill="#fff"/></g>
+        <g class="eye"><ellipse cx="147" cy="100" rx="4.5" ry="6" fill="#2a1a12"/><circle cx="148.6" cy="97.6" r="1.6" fill="#fff"/></g>
+        <g fill="none" stroke="#7a4a2c" stroke-width="2.2"><circle cx="113" cy="100" r="13"/><circle cx="147" cy="100" r="13"/><path d="M126 99Q130 95 134 99"/></g>
+        <ellipse cx="103" cy="119" rx="7" ry="4" fill="#f08f86" opacity=".45"/><ellipse cx="157" cy="119" rx="7" ry="4" fill="#f08f86" opacity=".45"/>
+        <path d="M130 106Q126 115 131 117" fill="none" stroke="#c98d68" stroke-width="2" stroke-linecap="round"/>
+        <path class="m m-idle" d="M121 128Q130 136 139 128" fill="none" stroke="#9a3b2e" stroke-width="2.8" stroke-linecap="round"/>
+        <g class="m m-happy"><path d="M117 125Q130 144 143 125Z" fill="#a8362c"/><path d="M119 126Q130 130 141 126" fill="#fff"/></g>
+        <path class="m m-sad" d="M122 133Q130 126 138 133" fill="none" stroke="#9a3b2e" stroke-width="2.8" stroke-linecap="round"/>
+        <ellipse class="m m-talk" cx="130" cy="129" rx="6.5" ry="5" fill="#a8362c"/>
+        <g id="arm">
+          <line x1="75" y1="254" x2="58" y2="336" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="58" cy="336" r="3.6" fill="#d4402a"/>
+          <path d="M82 160Q98 158 104 174L88 252L66 246Z" fill="#2b74b8"/>
+          <circle cx="76" cy="253" r="7.5" fill="url(#gsk)"/>
+        </g>
+      </g>
+    </svg>
+  </section>
+
+  <aside class="side">
+    <div class="panel">
+      <h2>Bậc thang thử thách</h2>
+      <ol class="ladder" id="ladder"></ol>
+      <p class="note">Đúng 5 câu liên tiếp để mở cấp tiếp theo.</p>
+    </div>
+    <div class="panel stats">
+      <div><b id="xp">0</b><span>điểm XP</span></div>
+      <div><b id="acc">0/0</b><span>câu đúng</span></div>
+      <div><b id="best">0</b><span>chuỗi dài nhất</span></div>
+    </div>
+    <div class="panel" id="chatp">
+      <h2>Hỏi Cô Mai</h2>
+      <div class="modes"><button class="mode" data-m="hoi" aria-pressed="true">Hỏi bài</button><button class="mode" data-m="cham" aria-pressed="false">Chấm đoạn văn</button></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="chatf" id="chatf">
+        <textarea id="msg" rows="2" placeholder="Ví dụ: Cô giải thích vì sao chia cho phân số lại nhân nghịch đảo?" aria-label="Câu hỏi cho cô"></textarea>
+        <button class="send" id="send" type="submit">Gửi</button>
+      </form>
+      <p class="note" id="ainote">Đang kết nối Cô Mai AI…</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const NF=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:3});
+const f=n=>NF.format(n===0?0:n).replace('-','−');
+const fr=(n,d)=>{const g=gcd(n,d)||1;n/=g;d/=g;if(d<0){n=-n;d=-d}return d===1?f(n):f(n)+'/'+d};
+const SP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const SB={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+const sup=n=>String(n).split('').map(c=>SP[c]||c).join('');
+const sub=n=>String(n).split('').map(c=>SB[c]||c).join('');
+const poly=(cs,v='x')=>{const n=cs.length-1;let s='';cs.forEach((c,i)=>{if(!c)return;const p=n-i,a=Math.abs(c);const t=(a===1&&p>0?'':f(a))+(p>0?v+(p>1?sup(p):''):'');s+=s?(c<0?' − ':' + ')+t:(c<0?'−':'')+t});return s||'0'};
+const mp=(a,b,m)=>{let r=1%m;a%=m;while(b>0){if(b&1)r=r*a%m;a=a*a%m;b>>=1}return r};
+const Cn=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+const An=(n,k)=>{let r=1;for(let i=0;i<k;i++)r*=n-i;return r};
+const near=(a,ex)=>{const out=[],seen=new Set([f(a)]),int=Number.isInteger(a);const add=x=>{if(!isFinite(x))return;x=Math.round(x*1000)/1000;if(a>=0&&x<0)return;if(int&&!Number.isInteger(x))return;const k=f(x);if(seen.has(k))return;seen.add(k);out.push(x)};(ex||[]).forEach(add);const d=int?Math.max(1,Math.round(Math.abs(a)*.1)):Math.max(.1,Math.abs(a)*.1);[a+d,a-d,a*2,a+2*d,a/2,a+1,a-1,a+3*d,a+10].forEach(add);let i=4;while(out.length<3&&i<60)add(a+(i++));return out.slice(0,3)};
+const mk=o=>{const u=o.u?' '+o.u:'';let ans,ws;if(typeof o.a==='number'){ans=f(o.a)+u;ws=near(o.a,o.w).map(x=>f(x)+u)}else{ans=o.a;const seen=new Set([ans]);ws=[];for(const w of o.w||[]){const k=String(w);if(!seen.has(k)){seen.add(k);ws.push(k)}}ws=ws.slice(0,3)}const opts=shuffle([ans,...ws]);return{q:o.q,opts,a:opts.indexOf(ans),h:o.h||'',e:o.e||''}};
+
+const G={toan:[],ly:[],hoa:[],van:[],iq:[]};
+const add=(s,g0,g1,l0,l1,fn)=>G[s].push({g0,g1,l0,l1,fn});
+const st1=(s,g0,g1,l0,l1,q,a,w,h,e)=>add(s,g0,g1,l0,l1,()=>({q,a,w,h,e:e||'Đáp án: '+a}));
+
+/* ---------- TOÁN ---------- */
+add('toan',1,3,0,2,(g,L)=>{const mx=g===1?[10,20,50][L]:g===2?[100,100,1000][L]:1000;if(Math.random()<.5){let a=R(2,mx),b=R(1,mx);if(a<b)[a,b]=[b,a];return{q:`${f(a)} − ${f(b)} = ?`,a:a-b,h:'Lấy số lớn trừ số bé, đặt tính thẳng hàng đơn vị.',e:`${f(a)} − ${f(b)} = ${f(a-b)}`}}const b=R(1,mx-1),a=R(1,mx-b);return{q:`${f(a)} + ${f(b)} = ?`,a:a+b,h:'Cộng hàng đơn vị trước, nhớ sang hàng chục nếu có.',e:`${f(a)} + ${f(b)} = ${f(a+b)}`}});
+add('toan',1,3,1,3,g=>{const mx=g===1?20:100;const x=R(2,mx/2),b=R(1,mx/2);return{q:`Điền số thích hợp vào ô trống:\n☐ + ${b} = ${x+b}`,a:x,w:[x+2*b],h:'Số hạng chưa biết = tổng trừ số hạng đã biết.',e:`☐ = ${x+b} − ${b} = ${x}`}});
+add('toan',2,4,0,2,g=>{const a=R(2,g===2?5:9),b=R(2,10);return{q:`${a} × ${b} = ?`,a:a*b,w:[a+b,a*(b+1),a*(b-1)],h:`Nhớ lại bảng nhân ${a}.`,e:`${a} × ${b} = ${a*b}`}});
+add('toan',3,5,0,2,(g,L)=>{const a=R(2,9),b=R(2,L?50:10);return{q:`${f(a*b)} : ${a} = ?`,a:b,w:[b+1,b-1,b*2],h:'Phép chia là phép tính ngược của phép nhân.',e:`${a} × ${b} = ${a*b} nên ${a*b} : ${a} = ${b}`}});
+add('toan',3,5,0,2,g=>{const a=R(3,20),b=R(2,a-1);if(g===3||Math.random()<.5)return{q:`Hình chữ nhật có chiều dài ${a} cm, chiều rộng ${b} cm. Chu vi là?`,a:(a+b)*2,u:'cm',w:[a*b,a+b],h:'Chu vi = (dài + rộng) × 2.',e:`(${a} + ${b}) × 2 = ${(a+b)*2} cm`};return{q:`Hình chữ nhật có chiều dài ${a} cm, chiều rộng ${b} cm. Diện tích là?`,a:a*b,u:'cm²',w:[(a+b)*2,a+b],h:'Diện tích = dài × rộng.',e:`${a} × ${b} = ${a*b} cm²`}});
+add('toan',4,6,1,3,()=>{const n=R(3,4),m=R(15,60);let xs=[];for(let i=0;i<n-1;i++)xs.push(m+R(-12,12));const last=m*n-xs.reduce((s,x)=>s+x,0);xs.push(last);return{q:`Trung bình cộng của các số ${xs.join('; ')} là?`,a:m,w:[m*n,m+1,m-2],h:'Trung bình cộng = tổng các số : số các số hạng.',e:`(${xs.join(' + ')}) : ${n} = ${m*n} : ${n} = ${m}`}});
+add('toan',4,6,0,3,(g,L)=>{const b=R(2,9),d=L?R(2,9):b,a=R(1,b-1),c=R(1,d-1);const sb=L>=2&&a*d>c*b;const num=sb?a*d-c*b:a*d+c*b;const ans=fr(num,b*d);const e=d===b?`${a}/${b} ${sb?'−':'+'} ${c}/${b} = ${sb?a-c:a+c}/${b} = ${ans}`:`Quy đồng: ${a*d}/${b*d} ${sb?'−':'+'} ${c*b}/${b*d} = ${num}/${b*d} = ${ans}`;return{q:`${a}/${b} ${sb?'−':'+'} ${c}/${d} = ? (rút gọn)`,a:ans,w:[fr(num+1,b*d),fr(a+c,b+d),fr(Math.max(1,num-1),b*d),fr(num,b*d+b),fr(num+3,b*d)],h:'Quy đồng mẫu số rồi cộng (trừ) các tử số, cuối cùng rút gọn.',e}});
+add('toan',5,7,0,2,()=>{const a=R(11,99)/10,b=R(2,9);const ans=Math.round(a*b*10)/10;return{q:`${f(a)} × ${b} = ?`,a:ans,w:[ans*10,ans/10,ans+b],h:'Nhân như số tự nhiên rồi đếm chữ số phần thập phân.',e:`${f(a)} × ${b} = ${f(ans)}`}});
+add('toan',5,8,0,3,(g,L)=>{const p=P([5,10,15,20,25,30,40,50,75]),y=R(2,40)*20;if(L>=2)return{q:`Một chiếc áo giá ${f(y)} nghìn đồng, được giảm ${p}%. Giá sau khi giảm là bao nhiêu nghìn đồng?`,a:y*(100-p)/100,w:[y*p/100,y-p],h:'Giá mới = giá cũ × (100% − phần trăm giảm).',e:`${f(y)} × ${100-p}% = ${f(y*(100-p)/100)} nghìn đồng`};return{q:`${p}% của ${f(y)} là?`,a:y*p/100,w:[y/p,y*p/10],h:'Muốn tìm p% của y, lấy y × p : 100.',e:`${f(y)} × ${p} : 100 = ${f(y*p/100)}`}});
+add('toan',5,6,0,2,()=>{const a=R(2,15)*2,h=R(2,20);return{q:`Tam giác có đáy ${a} cm, chiều cao ${h} cm. Diện tích là?`,a:a*h/2,u:'cm²',w:[a*h,a+h],h:'S = đáy × chiều cao : 2.',e:`${a} × ${h} : 2 = ${a*h/2} cm²`}});
+add('toan',6,7,0,3,(g,L)=>{const k=R(2,L>1?15:8);let x=R(2,9),y=R(2,9);while(gcd(x,y)>1){x=R(2,9);y=R(2,9)}const a=k*x,b=k*y,lc=a*b/k;if(Math.random()<.5)return{q:`ƯCLN(${a}, ${b}) = ?`,a:k,w:[lc,k*2,x*y],h:'Phân tích ra thừa số nguyên tố, lấy thừa số chung với số mũ nhỏ nhất.',e:`${a} = ${k}·${x}, ${b} = ${k}·${y}; ${x} và ${y} nguyên tố cùng nhau nên ƯCLN = ${k}`};return{q:`BCNN(${a}, ${b}) = ?`,a:lc,w:[a*b,k,lc*2],h:'BCNN(a, b) = a·b : ƯCLN(a, b).',e:`ƯCLN = ${k} ⇒ BCNN = ${a}·${b} : ${k} = ${lc}`}});
+add('toan',6,7,0,2,()=>{const a=R(-20,20),b=R(-9,9)||3,c=R(-9,9)||-2;const pb=b<0?`(${f(b)})`:f(b),pc=c<0?`(${f(c)})`:f(c);return{q:`${f(a)} + ${pb} × ${pc} = ?`,a:a+b*c,w:[(a+b)*c,a-b*c],h:'Nhân trước, cộng sau. Âm nhân âm ra dương.',e:`${pb} × ${pc} = ${f(b*c)}; ${f(a)} + ${b*c<0?'('+f(b*c)+')':f(b*c)} = ${f(a+b*c)}`}});
+add('toan',7,9,0,3,(g,L)=>{const x=L?R(-10,10):R(1,10);const a=R(2,9)*(L>1&&Math.random()<.5?-1:1);const b=R(-20,20)||5;const c=a*x+b;return{q:`Giải phương trình: ${poly([a,b])} = ${f(c)}\nNghiệm x = ?`,a:x,w:[-x,(c+b)/a,x+1],h:'Chuyển hằng số sang vế phải (đổi dấu), rồi chia cho hệ số của x.',e:`${poly([a,0])} = ${f(c)} ${b<0?'+':'−'} ${f(Math.abs(b))} = ${f(c-b)} ⇒ x = ${f(x)}`}});
+add('toan',7,8,0,2,()=>{const b=P([2,3,5,10]),m=R(2,6),n=R(2,6);return{q:`${b}${sup(m)} · ${b}${sup(n)} = ${b}${sup('?')}`.replace('?','ⁿ')+'\nn = ?',a:m+n,w:[m*n,Math.abs(m-n)||1,m+n+1],h:'Nhân hai lũy thừa cùng cơ số: giữ cơ số, cộng số mũ.',e:`${b}${sup(m)} · ${b}${sup(n)} = ${b}${sup(m+n)}`}});
+add('toan',8,9,1,3,()=>{const k=R(1,9);if(Math.random()<.5){const m=P([20,30,50,100]),a=m+k,b=m-k;return{q:`Tính nhanh: ${a}² − ${b}² = ?`,a:a*a-b*b,w:[(a-b)**2,(a-b)*m,a*a-b*b+10],h:'Dùng hằng đẳng thức a² − b² = (a − b)(a + b).',e:`(${a} − ${b})(${a} + ${b}) = ${a-b}·${a+b} = ${f(a*a-b*b)}`}}const m=P([100,1000]),up=Math.random()<.5,n=up?m+k:m-k;return{q:`Tính nhanh: ${f(n)}² = ?`,a:n*n,w:[m*m+k*k,n*n+2*k,n*n-100],h:'(a ± b)² = a² ± 2ab + b².',e:`(${f(m)} ${up?'+':'−'} ${k})² = ${f(m*m)} ${up?'+':'−'} ${f(2*m*k)} + ${k*k} = ${f(n*n)}`}});
+add('toan',9,10,0,2,(g,L)=>{if(!L){const n=R(2,25);return{q:`√${n*n} = ?`,a:n,w:[n*n/2,n+1,2*n],h:'Tìm số dương mà bình phương bằng số dưới căn.',e:`${n}² = ${n*n} nên √${n*n} = ${n}`}}const k=P([2,3,5,6,7]),m=R(1,6),n=R(1,6);return{q:`√${k*m*m} · √${k*n*n} = ?`,a:k*m*n,w:[k*m*n*k,m*n,k*(m+n)],h:'√a · √b = √(a·b).',e:`√(${k*m*m}·${k*n*n}) = √${k*k*m*m*n*n} = ${k*m*n}`}});
+add('toan',9,10,1,3,(g,L)=>{const x=R(-9,12),y=R(-9,12);const a1=L>1?R(1,5):1,b1=L>1?R(1,5):1,a2=L>1?R(1,5):1,b2=L>1?-R(1,5):-1;return{q:`Giải hệ phương trình:\n${poly([a1,0]).replace(/x$/,'x')} + ${b1===1?'':b1}y = ${f(a1*x+b1*y)}\n${a2===1?'':a2}x − ${-b2===1?'':-b2}y = ${f(a2*x+b2*y)}\nTính x + y.`,a:x+y,w:[x-y,x*y,x+y+2],h:'Dùng phương pháp cộng đại số hoặc thế để khử một ẩn.',e:`Nghiệm x = ${f(x)}, y = ${f(y)} ⇒ x + y = ${f(x+y)}`}});
+add('toan',9,11,1,4,(g,L)=>{const r1=R(-9,9),r2=R(-9,9),S=r1+r2,Pp=r1*r2;const eq=`${poly([1,-S,Pp])} = 0`,t=R(0,L>=3?2:1);const q0=`Phương trình ${eq} có hai nghiệm x₁, x₂. `;if(t===0)return{q:q0+'Tính x₁ + x₂.',a:S,w:[-S,Pp,S+1],h:'Định lý Vi-ét: x₁ + x₂ = −b/a.',e:`x₁ + x₂ = ${f(S)} (nghiệm là ${f(r1)} và ${f(r2)})`};if(t===1)return{q:q0+'Tính x₁·x₂.',a:Pp,w:[-Pp,S,Pp+1],h:'Định lý Vi-ét: x₁·x₂ = c/a.',e:`x₁·x₂ = ${f(Pp)} (nghiệm là ${f(r1)} và ${f(r2)})`};return{q:q0+'Tính x₁² + x₂².',a:S*S-2*Pp,w:[S*S,S*S+2*Pp,S*S-Pp],h:'x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂.',e:`(${f(S)})² − 2·(${f(Pp)}) = ${f(S*S-2*Pp)}`}});
+add('toan',9,11,0,2,()=>{const T=[['sin 30°','1/2'],['sin 45°','√2/2'],['sin 60°','√3/2'],['cos 30°','√3/2'],['cos 45°','√2/2'],['cos 60°','1/2'],['tan 30°','√3/3'],['tan 45°','1'],['tan 60°','√3']];const [k,v]=P(T);return{q:`${k} = ?`,a:v,w:shuffle(['1/2','√2/2','√3/2','1','√3','√3/3'].filter(x=>x!==v)),h:'Nhớ bảng giá trị lượng giác của các góc 30°, 45°, 60°.',e:`${k} = ${v}`}});
+add('toan',10,10,1,3,(g,L)=>{const a=P([1,-1,2,-2]),h=R(-5,5),b=-2*a*h,c=R(-9,9),y0=a*h*h+b*h+c;const fx=`y = ${poly([a,b,c])}`;if(L<2)return{q:`Parabol ${fx} có đỉnh với hoành độ x = ?`,a:h,w:[-h,h+1,b],h:'Hoành độ đỉnh: x = −b/(2a).',e:`x = −(${f(b)})/(2·${f(a)}) = ${f(h)}`};return{q:`Hàm số ${fx} có giá trị ${a>0?'nhỏ nhất':'lớn nhất'} bằng?`,a:y0,w:[c,y0+a,-y0],h:'Giá trị cực trị đạt tại đỉnh x = −b/(2a).',e:`Tại x = ${f(h)}: y = ${f(y0)}`}});
+add('toan',10,11,0,3,()=>{const u=[R(-6,6),R(-6,6)],v=[R(-6,6),R(-6,6)];return{q:`Cho u⃗ = (${f(u[0])}; ${f(u[1])}), v⃗ = (${f(v[0])}; ${f(v[1])}). Tính u⃗ · v⃗.`,a:u[0]*v[0]+u[1]*v[1],w:[u[0]*v[0]-u[1]*v[1],u[0]+v[0]+u[1]+v[1],u[0]*v[1]+u[1]*v[0]],h:'u⃗ · v⃗ = x₁x₂ + y₁y₂.',e:`${f(u[0])}·${f(v[0])} + ${f(u[1])}·${f(v[1])} = ${f(u[0]*v[0]+u[1]*v[1])}`}});
+add('toan',10,12,0,4,(g,L)=>{const n=R(5,12),k=R(2,4),t=L===0?0:R(1,2);if(t===0){const m=R(3,7);let x=1;for(let i=2;i<=m;i++)x*=i;return{q:`Có bao nhiêu cách xếp ${m} bạn thành một hàng dọc?`,a:x,w:[m*m,x/m,x*2],h:'Số hoán vị của n phần tử là n!.',e:`${m}! = ${f(x)}`}}if(t===1)return{q:`Có bao nhiêu cách chọn ${k} học sinh từ ${n} học sinh để đi trực nhật?`,a:Cn(n,k),w:[An(n,k),n*k,Cn(n,k-1)],h:'Chọn không phân biệt thứ tự: dùng tổ hợp.',e:`C${sub(n)}${sup(k)} = ${f(Cn(n,k))}`};return{q:`Có bao nhiêu cách chọn ${k} bạn từ ${n} bạn và xếp vào ${k} chức vụ khác nhau?`,a:An(n,k),w:[Cn(n,k),n**k,An(n,k)/2],h:'Chọn có phân biệt thứ tự: dùng chỉnh hợp.',e:`A${sub(n)}${sup(k)} = ${f(An(n,k))}`}});
+add('toan',11,12,0,3,(g,L)=>{const u1=R(-10,20),d=R(-5,8)||2,n=R(5,30);if(L<2)return{q:`Cấp số cộng có u₁ = ${f(u1)}, công sai d = ${f(d)}. Tính u${sub(n)}.`,a:u1+(n-1)*d,w:[u1+n*d,u1*n,u1+(n-1)*d+1],h:'uₙ = u₁ + (n − 1)d.',e:`u${sub(n)} = ${f(u1)} + ${n-1}·${f(d)} = ${f(u1+(n-1)*d)}`};const s=n*(2*u1+(n-1)*d)/2;return{q:`Cấp số cộng có u₁ = ${f(u1)}, d = ${f(d)}. Tính tổng ${n} số hạng đầu S${sub(n)}.`,a:s,w:[n*(u1+(n-1)*d),s+d,s-u1],h:'Sₙ = n(2u₁ + (n − 1)d)/2.',e:`S${sub(n)} = ${n}·(${2*u1} + ${n-1}·${f(d)})/2 = ${f(s)}`}});
+add('toan',11,12,1,4,(g,L)=>{const u1=R(1,5),q=P([2,3,-2]),n=R(4,7);if(L<3)return{q:`Cấp số nhân có u₁ = ${u1}, công bội q = ${f(q)}. Tính u${sub(n)}.`,a:u1*q**(n-1),w:[u1*q**n,u1*q*(n-1),-(u1*q**(n-1))],h:'uₙ = u₁·qⁿ⁻¹.',e:`u${sub(n)} = ${u1}·(${f(q)})${sup(n-1)} = ${f(u1*q**(n-1))}`};const s=u1*(q**n-1)/(q-1);return{q:`Cấp số nhân có u₁ = ${u1}, q = ${f(q)}. Tính S${sub(n)}.`,a:s,w:[u1*q**n,s+u1,u1*(q**(n-1)-1)/(q-1)],h:'Sₙ = u₁(qⁿ − 1)/(q − 1).',e:`S${sub(n)} = ${u1}·((${f(q)})${sup(n)} − 1)/(${f(q)} − 1) = ${f(s)}`}});
+add('toan',11,12,0,4,()=>{const a=R(1,3)*P([1,-1]),b=R(-5,5),c=R(-9,9),d=R(-9,9),x=R(-3,3);const v=3*a*x*x+2*b*x+c;return{q:`Cho f(x) = ${poly([a,b,c,d])}. Tính f′(${f(x)}).`,a:v,w:[a*x**3+b*x*x+c*x+d,3*a*x*x+b*x+c,v+d],h:'(xⁿ)′ = n·xⁿ⁻¹; đạo hàm của hằng số bằng 0.',e:`f′(x) = ${poly([3*a,2*b,c])} ⇒ f′(${f(x)}) = ${f(v)}`}});
+add('toan',12,12,0,4,(g,L)=>{const a=R(1,4),b=R(-5,6),k=R(1,4);if(L<2){const v=a*k*k+b*k;return{q:`Tính tích phân từ 0 đến ${k} của (${poly([2*a,b])}) dx.`,a:v,w:[2*a*k+b,a*k*k,v+b],h:'Nguyên hàm của 2ax + b là ax² + bx.',e:`[${poly([a,b,0])}] từ 0 đến ${k} = ${f(v)}`}}const v=a*k**3+b*k;return{q:`Tính tích phân từ 0 đến ${k} của (${poly([3*a,0,b])}) dx.`,a:v,w:[3*a*k*k+b,a*k*k+b*k,v-b*k],h:'Nguyên hàm của 3ax² + b là ax³ + bx.',e:`[${poly([a,0,b,0])}] từ 0 đến ${k} = ${f(v)}`}});
+add('toan',11,12,0,3,(g,L)=>{const t=R(0,L>=2?2:1);if(t===0){const b=P([2,3,5,10]),n=R(2,6);return{q:`log${sub(b)} ${f(b**n)} = ?`,a:n,w:[n+1,n-1,b*n],h:'log_b(bⁿ) = n.',e:`${f(b**n)} = ${b}${sup(n)} ⇒ kết quả ${n}`}}if(t===1){const p=R(1,6),q=R(1,6);return{q:`log₂ ${2**p} + log₂ ${2**q} = ?`,a:p+q,w:[p*q,2**(p+q),p+q+1],h:'log a + log b = log(ab).',e:`log₂(${2**(p+q)}) = ${p+q}`}}const b=P([2,3,5]),n=R(2,5);return{q:`Giải phương trình log${sub(b)} x = ${n}. x = ?`,a:b**n,w:[b*n,n**b,b**(n-1)],h:'log_b x = n ⇔ x = bⁿ.',e:`x = ${b}${sup(n)} = ${f(b**n)}`}});
+add('toan',2,6,3,6,g=>{let c,k,x,m,t=0;do{c=R(3,10);k=g<4?2:P([2,3,4]);x=R(1,10);m=k*(c+x)-x;t++}while((m-c<18||m>60)&&t<50);return{q:`Năm nay mẹ ${m} tuổi, con ${c} tuổi. Hỏi sau bao nhiêu năm nữa tuổi mẹ gấp ${k} lần tuổi con?`,a:x,w:[x+1,m-k*c,Math.max(1,x-1)],u:'năm',h:'Hiệu số tuổi hai mẹ con không thay đổi theo thời gian.',e:`Hiệu số tuổi: ${m-c}. Lúc đó tuổi con = ${m-c} : (${k} − 1) = ${c+x}. Vậy sau ${c+x} − ${c} = ${x} năm.`}});
+add('toan',3,6,3,6,()=>{const n=R(8,40),d=R(1,n-1),l=2*n+2*d;return{q:`Vừa gà vừa chó có ${n} con, đếm được ${l} cái chân. Hỏi có bao nhiêu con chó?`,a:d,w:[n-d,Math.round(l/4)],u:'con',h:'Giả sử tất cả đều là gà, số chân thiếu đi là do chó.',e:`Nếu cả ${n} con là gà: ${2*n} chân, thiếu ${l-2*n} chân. Mỗi chó hơn gà 2 chân ⇒ ${l-2*n} : 2 = ${d} con chó.`}});
+add('toan',2,7,3,5,(g,L)=>{if(L===3||g<4){const n=R(10,100);return{q:`Tính nhanh: 1 + 2 + 3 + … + ${n} = ?`,a:n*(n+1)/2,w:[n*n/2,n*(n-1)/2,n*(n+1)],h:'Ghép số đầu với số cuối thành từng cặp có tổng bằng nhau.',e:`(1 + ${n}) × ${n} : 2 = ${f(n*(n+1)/2)}`}}const a=R(1,10),d=R(2,5),c=R(10,50),b=a+(c-1)*d;return{q:`Tính: ${a} + ${a+d} + ${a+2*d} + … + ${b}`,a:c*(a+b)/2,w:[(c+1)*(a+b)/2,c*(a+b),(c-1)*(a+b)/2],h:'Số số hạng = (số cuối − số đầu) : khoảng cách + 1.',e:`Số số hạng: (${b} − ${a}) : ${d} + 1 = ${c}. Tổng = (${a} + ${b}) × ${c} : 2 = ${f(c*(a+b)/2)}`}});
+const digs=N=>{let s=0,a=1,l=1;while(a<=N){const b=Math.min(N,a*10-1);s+=(b-a+1)*l;a*=10;l++}return s};
+add('toan',4,8,4,6,(g,L)=>{const N=L>=6?R(1000,2999):R(100,999);return{q:`Để đánh số trang một cuốn sách dày ${f(N)} trang (bắt đầu từ trang 1) cần dùng bao nhiêu chữ số?`,a:digs(N),w:[N*3,digs(N)-9,digs(N)+N],h:'Tách thành nhóm trang có 1, 2, 3 (và 4) chữ số.',e:`Trang 1–9: 9 chữ số; 10–99: 180; 100–${Math.min(N,999)}: ${(Math.min(N,999)-99)*3}${N>999?`; 1000–${N}: ${(N-999)*4}`:''}. Tổng ${f(digs(N))}.`}});
+add('toan',6,9,3,6,()=>{const a=P([2,3,7,8,4,9,13,17,2026]),b=R(10,2030),ans=mp(a%10,b,10);return{q:`Chữ số tận cùng của ${a}${sup(b)} là?`,a:String(ans),w:[String((ans+2)%10),String((ans+4)%10),String((ans+5)%10)],h:'Chữ số tận cùng của lũy thừa lặp lại theo chu kỳ (thường là 4).',e:`Xét chu kỳ chữ số tận cùng của ${a%10}ⁿ ⇒ ${ans}`}});
+add('toan',6,10,4,6,()=>{const a=R(1,5),b=R(0,3),c=R(0,2),n=2**a*3**b*5**c,k=(a+1)*(b+1)*(c+1);return{q:`Số ${f(n)} có bao nhiêu ước số tự nhiên?`,a:k,w:[k-1,k+2,a+b+c+1],h:'Nếu n = pᵃ·qᵇ·rᶜ thì số ước là (a+1)(b+1)(c+1).',e:`${f(n)} = 2${sup(a)}${b?'·3'+sup(b):''}${c?'·5'+sup(c):''} ⇒ ${k} ước`}});
+add('toan',8,12,4,6,()=>{const a=R(2,9),b=R(20,2026),m=P([3,5,7,9,11]),r=mp(a,b,m);return{q:`Số dư khi chia ${a}${sup(b)} cho ${m} là?`,a:String(r),w:shuffle(Array.from({length:m},(_,i)=>String(i)).filter(x=>x!==String(r))),h:'Tìm chu kỳ số dư của aⁿ khi chia cho m (đồng dư).',e:`Xét các lũy thừa của ${a} theo mô-đun ${m} ⇒ dư ${r}`}});
+add('toan',4,10,3,5,()=>{const n=R(5,40);return{q:`Trong buổi gặp mặt có ${n} người, mỗi người bắt tay với mỗi người khác đúng một lần. Có tất cả bao nhiêu cái bắt tay?`,a:n*(n-1)/2,w:[n*(n-1),n*n,n*(n+1)/2],h:'Mỗi người bắt tay n − 1 người, nhưng mỗi cái bắt tay được đếm hai lần.',e:`${n} × ${n-1} : 2 = ${n*(n-1)/2}`}});
+add('toan',5,9,3,6,()=>{const k=R(3,19),c=Math.floor(999/k)-Math.floor(99/k);return{q:`Có bao nhiêu số tự nhiên có ba chữ số chia hết cho ${k}?`,a:c,w:[Math.floor(999/k),c+1,Math.floor(900/k)+1===c?c-1:Math.floor(900/k)+1],h:'Tìm bội nhỏ nhất và lớn nhất có ba chữ số.',e:`Số bội của ${k} không quá 999 là ${Math.floor(999/k)}, không quá 99 là ${Math.floor(99/k)} ⇒ ${c}`}});
+add('toan',10,12,5,6,()=>{const n=R(5,20);return{q:`Phương trình x + y + z = ${n} có bao nhiêu nghiệm nguyên dương (x, y, z)?`,a:Cn(n-1,2),w:[Cn(n+2,2),Cn(n,2),Cn(n-1,3)],h:'Phương pháp chia kẹo Euler: đặt 2 vách ngăn vào n − 1 khe.',e:`C${sub(n-1)}² = ${Cn(n-1,2)}`}});
+
+/* ---------- VẬT LÝ ---------- */
+add('ly',6,8,0,2,(g,L)=>{if(L>=1&&Math.random()<.5){const v=18*R(1,6);return{q:`Đổi ${v} km/h sang m/s.`,a:v/3.6,u:'m/s',w:[v*3.6,v/36],h:'1 m/s = 3,6 km/h.',e:`${v} : 3,6 = ${f(v/3.6)} m/s`}}const v=R(2,12)*5,t=R(1,4);return{q:`Một xe đi với tốc độ ${v} km/h trong ${t} giờ. Quãng đường xe đi được là?`,a:v*t,u:'km',w:[v+t,v/t],h:'s = v · t.',e:`s = ${v} × ${t} = ${v*t} km`}});
+add('ly',6,8,0,2,()=>{const m=R(2,60);return{q:`Vật có khối lượng ${m} kg thì có trọng lượng bao nhiêu? (lấy P = 10m)`,a:10*m,u:'N',w:[m,m/10],h:'P = 10·m (m tính bằng kg, P tính bằng N).',e:`P = 10 × ${m} = ${10*m} N`}});
+add('ly',6,8,0,3,()=>{const [n,D]=P([['nhôm',2700],['sắt',7800],['đồng',8900],['nước',1000]]),V=R(1,20);return{q:`Khối lượng riêng của ${n} là ${f(D)} kg/m³. Một khối ${n} có thể tích ${V} dm³ thì có khối lượng là?`,a:D*V/1000,u:'kg',w:[D*V,D/V,D*V/100],h:'m = D · V, nhớ đổi 1 dm³ = 0,001 m³.',e:`m = ${f(D)} × ${f(V/1000)} = ${f(D*V/1000)} kg`}});
+add('ly',8,8,0,3,(g,L)=>{if(L>=1&&Math.random()<.5){const h=R(2,30);return{q:`Áp suất của nước tác dụng lên một điểm ở độ sâu ${h} m là bao nhiêu? (d = 10 000 N/m³)`,a:10000*h,u:'Pa',w:[1000*h,10000/h],h:'p = d · h.',e:`p = 10 000 × ${h} = ${f(10000*h)} Pa`}}const F=R(10,200)*10,S=P([.01,.02,.05,.1,.2,.5]);return{q:`Áp lực ${f(F)} N tác dụng đều lên diện tích ${f(S)} m². Áp suất là?`,a:F/S,u:'Pa',w:[F*S,F/S/10],h:'p = F / S.',e:`p = ${f(F)} : ${f(S)} = ${f(F/S)} Pa`}});
+add('ly',8,10,0,3,(g,L)=>{const F=R(5,100)*10,s=R(2,20),A=F*s;if(!L)return{q:`Lực ${f(F)} N kéo vật đi ${s} m theo hướng của lực. Công của lực là?`,a:A,u:'J',w:[F/s,F+s],h:'A = F · s.',e:`A = ${f(F)} × ${s} = ${f(A)} J`};const t=P([2,4,5,10,20]);return{q:`Một người kéo vật với lực ${f(F)} N đi ${s} m trong ${t} s. Công suất trung bình là?`,a:A/t,u:'W',w:[A*t,A,F/t],h:'P = A / t với A = F · s.',e:`A = ${f(A)} J ⇒ P = ${f(A)} : ${t} = ${f(A/t)} W`}});
+add('ly',8,11,0,3,()=>{const m=R(1,6)/2,dt=R(5,80);const Q=m*4200*dt/1000;return{q:`Cần cung cấp bao nhiêu nhiệt lượng để ${f(m)} kg nước nóng thêm ${dt}°C? (c = 4200 J/kg.K)`,a:Q,u:'kJ',w:[Q*10,m*dt*4.2/10,Q/2],h:'Q = m · c · Δt.',e:`Q = ${f(m)} × 4200 × ${dt} = ${f(Q*1000)} J = ${f(Q)} kJ`}});
+add('ly',7,11,0,3,()=>{const Rr=R(2,50),I=R(1,10)/2,U=I*Rr;if(Math.random()<.5)return{q:`Đặt hiệu điện thế ${f(U)} V vào hai đầu điện trở ${Rr} Ω. Cường độ dòng điện là?`,a:I,u:'A',w:[U*Rr,Rr/U],h:'Định luật Ohm: I = U / R.',e:`I = ${f(U)} : ${Rr} = ${f(I)} A`};return{q:`Dòng điện ${f(I)} A chạy qua điện trở ${Rr} Ω. Hiệu điện thế hai đầu điện trở là?`,a:U,u:'V',w:[Rr/I,I+Rr],h:'U = I · R.',e:`U = ${f(I)} × ${Rr} = ${f(U)} V`}});
+const PAR=[[6,3,2],[12,6,4],[20,30,12],[10,15,6],[4,4,2],[12,12,6],[30,60,20],[6,12,4],[10,40,8]];
+add('ly',9,11,1,3,()=>{const [a,b,p]=P(PAR);if(Math.random()<.5)return{q:`Hai điện trở ${a} Ω và ${b} Ω mắc song song. Điện trở tương đương là?`,a:p,u:'Ω',w:[a+b,(a+b)/2,Math.abs(a-b)||a/4],h:'1/R = 1/R₁ + 1/R₂, hay R = R₁R₂/(R₁ + R₂).',e:`R = ${a}·${b}/(${a} + ${b}) = ${p} Ω`};return{q:`Hai điện trở ${a} Ω và ${b} Ω mắc nối tiếp. Điện trở tương đương là?`,a:a+b,u:'Ω',w:[p,a*b],h:'Mắc nối tiếp: R = R₁ + R₂.',e:`R = ${a} + ${b} = ${a+b} Ω`}});
+add('ly',9,11,0,3,(g,L)=>{const Pw=R(1,20)*100,t=R(1,10);if(L>=1)return{q:`Một bếp điện ${f(Pw)} W dùng ${t} giờ mỗi ngày. Điện năng tiêu thụ mỗi ngày là?`,a:Pw*t/1000,u:'kWh',w:[Pw*t,Pw*t/100],h:'A = P · t; đổi W sang kW.',e:`A = ${f(Pw/1000)} kW × ${t} h = ${f(Pw*t/1000)} kWh`};const I=R(1,10);return{q:`Dụng cụ dùng ở hiệu điện thế 220 V, dòng điện ${I} A. Công suất là?`,a:220*I,u:'W',w:[220/I,I*22],h:'P = U · I.',e:`P = 220 × ${I} = ${f(220*I)} W`}});
+add('ly',9,12,0,3,()=>{const N1=R(2,20)*100,[r,rs]=P([[.5,'1/2'],[.25,'1/4'],[.1,'1/10'],[2,'2'],[5,'5']]),N2=N1*r;return{q:`Máy biến áp có cuộn sơ cấp ${f(N1)} vòng, cuộn thứ cấp ${f(N2)} vòng. Đặt vào cuộn sơ cấp hiệu điện thế 220 V, hiệu điện thế ở cuộn thứ cấp là?`,a:220*r,u:'V',w:[220/r,220*r*2],h:'U₁/U₂ = N₁/N₂.',e:`U₂ = 220 × ${rs} = ${f(220*r)} V`}});
+add('ly',10,10,0,3,(g,L)=>{const m=R(1,20),a=R(1,10);if(!L||Math.random()<.5)return{q:`Vật khối lượng ${m} kg chuyển động với gia tốc ${a} m/s². Hợp lực tác dụng lên vật là?`,a:m*a,u:'N',w:[m/a,m+a],h:'Định luật II Newton: F = m · a.',e:`F = ${m} × ${a} = ${m*a} N`};return{q:`Lực ${m*a} N tác dụng lên vật ${m} kg. Gia tốc của vật là?`,a:a,u:'m/s²',w:[m*a*m,m],h:'a = F / m.',e:`a = ${m*a} : ${m} = ${a} m/s²`}});
+add('ly',10,10,0,3,()=>{const t=R(1,6);if(Math.random()<.5)return{q:`Thả rơi tự do một vật. Sau ${t} s vật rơi được quãng đường bao nhiêu? (g = 10 m/s²)`,a:5*t*t,u:'m',w:[10*t,10*t*t],h:'s = ½ g t².',e:`s = ½ × 10 × ${t}² = ${5*t*t} m`};return{q:`Vận tốc của vật rơi tự do sau ${t} s là? (g = 10 m/s²)`,a:10*t,u:'m/s',w:[5*t*t,5*t],h:'v = g · t.',e:`v = 10 × ${t} = ${10*t} m/s`}});
+add('ly',10,10,0,3,()=>{const m=R(1,10),v=R(1,10)*2;if(Math.random()<.5)return{q:`Vật ${m} kg chuyển động với tốc độ ${v} m/s. Động năng của vật là?`,a:m*v*v/2,u:'J',w:[m*v*v,m*v/2],h:'Wđ = ½ m v².',e:`Wđ = ½ × ${m} × ${v}² = ${f(m*v*v/2)} J`};return{q:`Vật ${m} kg chuyển động với tốc độ ${v} m/s. Động lượng của vật là?`,a:m*v,u:'kg·m/s',w:[m*v*v/2,m+v],h:'p = m · v.',e:`p = ${m} × ${v} = ${m*v} kg·m/s`}});
+add('ly',10,10,1,3,()=>{const k=R(1,20)*10,dl=R(1,20);return{q:`Lò xo có độ cứng ${k} N/m bị dãn ${dl} cm. Lực đàn hồi là?`,a:k*dl/100,u:'N',w:[k*dl,k/dl],h:'F = k·|Δl|, đổi Δl sang mét.',e:`F = ${k} × ${f(dl/100)} = ${f(k*dl/100)} N`}});
+add('ly',11,11,0,3,()=>{const [v,fq]=P([[340,170],[340,680],[340,85],[1500,500],[1500,3000],[20,5],[12,4]]);return{q:`Sóng truyền với tốc độ ${f(v)} m/s, tần số ${f(fq)} Hz. Bước sóng là?`,a:v/fq,u:'m',w:[v*fq,fq/v],h:'λ = v / f.',e:`λ = ${f(v)} : ${f(fq)} = ${f(v/fq)} m`}});
+add('ly',11,12,0,3,()=>{const C=R(1,50),U=R(2,24);return{q:`Tụ điện có điện dung ${C} μF được nối vào hiệu điện thế ${U} V. Điện tích của tụ là?`,a:C*U,u:'μC',w:[C/U,C+U],h:'Q = C · U.',e:`Q = ${C} × ${U} = ${C*U} μC`}});
+add('ly',12,12,1,4,()=>{const [l,E]=P([[248,5],[310,4],[620,2],[496,2.5],[1240,1],[400,3.1]]);return{q:`Photon của ánh sáng có bước sóng ${l} nm mang năng lượng bao nhiêu eV? (dùng hc ≈ 1240 eV·nm)`,a:E,u:'eV',w:[l/1240,E*2],h:'ε = hc / λ.',e:`ε = 1240 : ${l} = ${f(E)} eV`}});
+add('ly',12,12,1,4,()=>{const m0=P([80,96,128,160,200,256,320,640]),T=R(2,10),n=R(1,4);return{q:`Chất phóng xạ có chu kỳ bán rã ${T} ngày. Ban đầu có ${m0} g, sau ${n*T} ngày còn lại bao nhiêu gam?`,a:m0/2**n,u:'g',w:[m0/(2*n),m0-m0/2**n],h:'m = m₀ / 2^(t/T).',e:`t/T = ${n} ⇒ m = ${m0} : ${2**n} = ${f(m0/2**n)} g`}});
+add('ly',6,10,3,6,(g,L)=>{const v1=R(3,12)*5,v2=R(3,12)*5,t=R(1,6)/2,d=(v1+v2)*t;if(L>=5)return{q:`Hai xe xuất phát cùng lúc từ A và B cách nhau ${f(d)} km, đi ngược chiều với tốc độ ${v1} km/h (từ A) và ${v2} km/h (từ B). Chỗ gặp nhau cách A bao nhiêu km?`,a:v1*t,u:'km',w:[v2*t,d/2],h:'Thời gian gặp nhau t = d / (v₁ + v₂).',e:`t = ${f(d)} : ${v1+v2} = ${f(t)} h ⇒ cách A ${v1} × ${f(t)} = ${f(v1*t)} km`};return{q:`Hai xe xuất phát cùng lúc từ A và B cách nhau ${f(d)} km, đi ngược chiều với tốc độ ${v1} km/h và ${v2} km/h. Sau bao lâu hai xe gặp nhau?`,a:t,u:'giờ',w:[d/Math.abs(v1-v2||1),t*2],h:'Hai xe đi ngược chiều: tốc độ tiến lại gần nhau là v₁ + v₂.',e:`t = ${f(d)} : (${v1} + ${v2}) = ${f(t)} giờ`}});
+add('ly',8,10,3,6,()=>{let m1,t1,m2,t2,T,c=0;do{m1=R(1,5);t1=R(10,30);m2=R(1,5);t2=R(60,100);T=(m1*t1+m2*t2)/(m1+m2);c++}while(!Number.isInteger(T)&&c<80);T=Math.round(T*10)/10;return{q:`Đổ ${m1} kg nước ở ${t1}°C vào ${m2} kg nước ở ${t2}°C. Bỏ qua hao phí, nhiệt độ khi cân bằng là?`,a:T,u:'°C',w:[(t1+t2)/2,T+5],h:'Nhiệt lượng tỏa ra = nhiệt lượng thu vào.',e:`${m1}(t − ${t1}) = ${m2}(${t2} − t) ⇒ t = ${f(T)}°C`}});
+add('ly',8,10,3,6,()=>{const [a,b,v]=P([[40,60,48],[30,60,40],[20,30,24],[10,15,12],[12,6,8],[45,90,60],[60,40,48]]);return{q:`Một xe đi nửa quãng đường đầu với tốc độ ${a} km/h, nửa sau với tốc độ ${b} km/h. Tốc độ trung bình trên cả quãng đường là?`,a:v,u:'km/h',w:[(a+b)/2,v+4],h:'Tốc độ trung bình = tổng quãng đường / tổng thời gian, không phải trung bình cộng hai tốc độ.',e:`v = 2·${a}·${b}/(${a} + ${b}) = ${v} km/h`}});
+add('ly',8,10,3,5,()=>{const F1=R(1,20)*10,d1=R(1,10)*10,d2=R(1,5)*10;return{q:`Đòn bẩy cân bằng: lực ${F1} N đặt cách điểm tựa ${d1} cm. Để cân bằng ở phía bên kia, cách điểm tựa ${d2} cm cần lực bao nhiêu?`,a:F1*d1/d2,u:'N',w:[F1*d2/d1,F1],h:'F₁ · d₁ = F₂ · d₂.',e:`F₂ = ${F1} × ${d1} : ${d2} = ${f(F1*d1/d2)} N`}});
+add('ly',9,11,4,6,()=>{const r1=R(2,20),[a,b,p]=P(PAR);return{q:`Mạch gồm R₁ = ${r1} Ω mắc nối tiếp với cụm (R₂ = ${a} Ω song song R₃ = ${b} Ω). Điện trở tương đương của mạch là?`,a:r1+p,u:'Ω',w:[r1+a+b,p,r1*p/(r1+p)],h:'Tính cụm song song trước, rồi cộng nối tiếp.',e:`R₂₃ = ${p} Ω ⇒ R = ${r1} + ${p} = ${r1+p} Ω`}});
+add('ly',10,12,3,6,()=>{const t=R(1,4),v0=R(2,20);return{q:`Từ độ cao ${5*t*t} m, ném ngang một vật với vận tốc ${v0} m/s. Tầm xa của vật là? (g = 10 m/s²)`,a:v0*t,u:'m',w:[v0*t*2,5*t*t],h:'Thời gian rơi t = √(2h/g), tầm xa L = v₀ · t.',e:`t = √(2·${5*t*t}/10) = ${t} s ⇒ L = ${v0} × ${t} = ${v0*t} m`}});
+add('ly',10,12,4,6,(g,L)=>{const m1=R(1,5),m2=R(1,5),v=R(1,5),v1=(m1+m2)*v;if(L<6)return{q:`Vật ${m1} kg chuyển động ${v1} m/s va chạm mềm với vật ${m2} kg đứng yên. Vận tốc hai vật sau va chạm là?`,a:v,u:'m/s',w:[v1/2,v1*m2/(m1+m2)],h:'Bảo toàn động lượng: m₁v₁ = (m₁ + m₂)v.',e:`v = ${m1}·${v1} : ${m1+m2} = ${v} m/s`};const dK=m1*v1*v1/2-(m1+m2)*v*v/2;return{q:`Vật ${m1} kg chuyển động ${v1} m/s va chạm mềm với vật ${m2} kg đứng yên. Phần động năng chuyển thành nhiệt là?`,a:dK,u:'J',w:[m1*v1*v1/2,(m1+m2)*v*v/2],h:'Tìm v chung bằng bảo toàn động lượng rồi so sánh động năng trước và sau.',e:`v = ${v} m/s; ΔW = ${f(m1*v1*v1/2)} − ${f((m1+m2)*v*v/2)} = ${f(dK)} J`}});
+add('ly',11,12,3,6,()=>{const w=R(2,20),m=P([.1,.2,.25,.5,1]),k=m*w*w;return{q:`Con lắc lò xo có vật ${f(m)} kg, lò xo độ cứng ${f(k)} N/m. Tần số góc dao động là?`,a:w,u:'rad/s',w:[w*w,k/m/2],h:'ω = √(k/m).',e:`ω = √(${f(k)}/${f(m)}) = ${w} rad/s`}});
+
+/* ---------- HÓA HỌC ---------- */
+const CPD=[['H₂O',18,'H = 1; O = 16'],['CO₂',44,'C = 12; O = 16'],['NaCl',58.5,'Na = 23; Cl = 35,5'],['H₂SO₄',98,'H = 1; S = 32; O = 16'],['CaCO₃',100,'Ca = 40; C = 12; O = 16'],['NaOH',40,'Na = 23; O = 16; H = 1'],['HCl',36.5,'H = 1; Cl = 35,5'],['Fe₂O₃',160,'Fe = 56; O = 16'],['CuSO₄',160,'Cu = 64; S = 32; O = 16'],['NH₃',17,'N = 14; H = 1'],['CH₄',16,'C = 12; H = 1'],['C₂H₅OH',46,'C = 12; H = 1; O = 16'],['Al₂O₃',102,'Al = 27; O = 16'],['KMnO₄',158,'K = 39; Mn = 55; O = 16'],['C₆H₁₂O₆',180,'C = 12; H = 1; O = 16'],['MgO',40,'Mg = 24; O = 16'],['CuO',80,'Cu = 64; O = 16']];
+add('hoa',7,10,0,2,()=>{const [x,M,el]=P(CPD);return{q:`Khối lượng phân tử (khối lượng mol) của ${x} là? (${el})`,a:M,u:'g/mol',w:[M+16,M-2,M+1],h:'Cộng khối lượng nguyên tử của tất cả các nguyên tử trong phân tử.',e:`M(${x}) = ${f(M)} g/mol`}});
+add('hoa',8,10,0,2,()=>{const [x,M,el]=P(CPD),n=P([.1,.2,.25,.5,1,1.5,2,3]),m=Math.round(n*M*100)/100;return{q:`${f(m)} gam ${x} ứng với bao nhiêu mol? (${el})`,a:n,u:'mol',w:[n*2,n/2,m/10],h:'n = m / M.',e:`n = ${f(m)} : ${f(M)} = ${f(n)} mol`}});
+add('hoa',8,10,0,3,()=>{const n=P([.1,.2,.5,1,2]),x=P(['O₂','CO₂','H₂','N₂']);return{q:`Thể tích của ${f(n)} mol khí ${x} ở điều kiện chuẩn (25°C, 1 bar) là? (1 mol khí chiếm 24,79 L)`,a:n*24.79,u:'L',w:[n*22.4,24.79/n,n*24.79*2],h:'V = n × 24,79 (L) ở điều kiện chuẩn.',e:`V = ${f(n)} × 24,79 = ${f(n*24.79)} L`}});
+add('hoa',8,11,0,3,()=>{const n=P([.1,.2,.5,1]),V=P([100,200,250,500]);return{q:`Hòa tan ${f(n)} mol NaOH vào nước được ${V} mL dung dịch. Nồng độ mol của dung dịch là?`,a:n/(V/1000),u:'M',w:[n*V/1000,n/V],h:'C_M = n / V, với V tính bằng lít.',e:`C_M = ${f(n)} : ${f(V/1000)} = ${f(n*1000/V)} M`}});
+add('hoa',8,10,0,3,()=>{const mct=R(1,20)*5,mdd=P([100,200,250,500]);return{q:`Hòa tan ${mct} g muối vào nước được ${mdd} g dung dịch. Nồng độ phần trăm của dung dịch là?`,a:mct/mdd*100,u:'%',w:[mct/(mdd+mct)*100,mdd/mct],h:'C% = m(chất tan) / m(dung dịch) × 100%.',e:`C% = ${mct} : ${mdd} × 100% = ${f(mct/mdd*100)}%`}});
+add('hoa',8,10,1,3,()=>{const L=[['Fe','Fe₂O₃',70],['Ca','CaCO₃',40],['Cu','CuSO₄',40],['S','SO₃',40],['Mg','MgO',60],['Cu','CuO',80],['N','NH₄NO₃',35],['C','CH₄',75]];const [e,x,p]=P(L);return{q:`Phần trăm khối lượng của nguyên tố ${e} trong ${x} là?`,a:p,u:'%',w:[100-p,p/2,p+10],h:'%m = (số nguyên tử × nguyên tử khối) / M(hợp chất) × 100%.',e:`%${e} trong ${x} = ${p}%`}});
+const EL=[['H',1,1],['He',2,4],['Li',3,7],['Be',4,9],['B',5,11],['C',6,12],['N',7,14],['O',8,16],['F',9,19],['Ne',10,20],['Na',11,23],['Mg',12,24],['Al',13,27],['Si',14,28],['P',15,31],['S',16,32],['Cl',17,35],['Ar',18,40],['K',19,39],['Ca',20,40]];
+add('hoa',6,10,0,2,()=>{const [s,Z,A]=P(EL);if(Math.random()<.5)return{q:`Nguyên tử ${s} có số hiệu nguyên tử Z = ${Z}, số khối A = ${A}. Số neutron là?`,a:A-Z,w:[A+Z,Z,A],h:'Số khối A = số proton Z + số neutron N.',e:`N = ${A} − ${Z} = ${A-Z}`};return{q:`Nguyên tử ${s} (Z = ${Z}) có bao nhiêu electron?`,a:Z,w:[A,A-Z,Z+1],h:'Nguyên tử trung hòa điện: số electron = số proton = Z.',e:`Số electron = ${Z}`}});
+add('hoa',9,11,1,4,()=>{const n=P([.1,.2,.3,.5]),t=R(0,3);const MS=[['Zn',65,'Zn + 2HCl → ZnCl₂ + H₂'],['Mg',24,'Mg + 2HCl → MgCl₂ + H₂'],['Fe',56,'Fe + 2HCl → FeCl₂ + H₂']];if(t<3){const [s,M,eq]=MS[t];return{q:`Cho ${f(n*M)} g ${s} tác dụng hết với dung dịch HCl: ${eq}. Thể tích khí H₂ thu được ở điều kiện chuẩn là? (${s} = ${M}; 1 mol khí = 24,79 L)`,a:n*24.79,u:'L',w:[n*22.4,2*n*24.79,n*24.79/2],h:'Tính số mol kim loại, theo phương trình n(H₂) = n(kim loại).',e:`n(${s}) = ${f(n*M)} : ${M} = ${f(n)} mol = n(H₂) ⇒ V = ${f(n*24.79)} L`}}return{q:`Nung ${f(n*100)} g CaCO₃ đến phản ứng hoàn toàn: CaCO₃ → CaO + CO₂. Khối lượng CaO thu được là? (Ca = 40; C = 12; O = 16)`,a:n*56,u:'g',w:[n*44,n*100,n*28],h:'n(CaO) = n(CaCO₃).',e:`n = ${f(n)} mol ⇒ m(CaO) = ${f(n)} × 56 = ${f(n*56)} g`}});
+add('hoa',10,12,0,3,()=>{const n=R(1,5);if(Math.random()<.5)return{q:`Dung dịch HCl có [H⁺] = 10${sup(-n)} M. pH của dung dịch là?`,a:n,w:[14-n,n+1,10-n],h:'pH = −log[H⁺].',e:`pH = −log(10${sup(-n)}) = ${n}`};return{q:`Dung dịch NaOH có [OH⁻] = 10${sup(-n)} M. pH của dung dịch là?`,a:14-n,w:[n,14+n,13-n],h:'pOH = −log[OH⁻]; pH = 14 − pOH.',e:`pOH = ${n} ⇒ pH = 14 − ${n} = ${14-n}`}});
+const BAL=[['CH₄ + O₂ → CO₂ + H₂O','hệ số của O₂','2'],['Al + O₂ → Al₂O₃','tổng các hệ số (tối giản)','9'],['Fe + Cl₂ → FeCl₃','hệ số của Cl₂','3'],['C₂H₆ + O₂ → CO₂ + H₂O','hệ số của O₂ (hệ số nguyên tối giản)','7'],['H₂ + O₂ → H₂O','tổng các hệ số','5'],['Na + H₂O → NaOH + H₂','hệ số của Na','2'],['KClO₃ → KCl + O₂','hệ số của O₂','3']];
+add('hoa',8,11,1,4,()=>{const [eq,ask,a]=P(BAL);return{q:`Cân bằng phương trình: ${eq}\nCho biết ${ask}.`,a,w:shuffle(['1','2','3','4','5','6','7','8','9','10'].filter(x=>x!==a)),h:'Cân bằng lần lượt số nguyên tử của từng nguyên tố ở hai vế, thường để O và H sau cùng.',e:`Đáp án: ${a}`}});
+st1('hoa',6,9,0,2,'Hạt nào mang điện tích âm trong nguyên tử?','Electron',['Proton','Neutron','Hạt nhân'],'Nhớ: proton (+), neutron không mang điện.');
+st1('hoa',7,10,0,2,'Nguyên tố Na thuộc nhóm nào trong bảng tuần hoàn?','Nhóm IA',['Nhóm IIA','Nhóm VIIA','Nhóm VIIIA'],'Na có 1 electron lớp ngoài cùng.');
+st1('hoa',8,10,0,2,'Dung dịch nào làm quỳ tím chuyển sang màu đỏ?','HCl',['NaOH','NaCl','KOH'],'Acid làm quỳ tím hóa đỏ, base làm quỳ hóa xanh.');
+st1('hoa',11,12,0,3,'Công thức tổng quát của alkane là?','CₙH₂ₙ₊₂',['CₙH₂ₙ','CₙH₂ₙ₋₂','CₙH₂ₙ₋₆'],'Alkane là hydrocarbon no, mạch hở.');
+st1('hoa',11,12,1,3,'Chất nào là alkene?','C₂H₄',['C₂H₆','C₂H₂','C₆H₆'],'Alkene có một liên kết đôi C=C, công thức CₙH₂ₙ.');
+st1('hoa',12,12,0,3,'Thủy phân ester trong môi trường kiềm gọi là phản ứng gì?','Phản ứng xà phòng hóa',['Phản ứng este hóa','Phản ứng trùng hợp','Phản ứng cộng'],'Phản ứng này dùng để làm xà phòng từ chất béo.');
+st1('hoa',12,12,1,4,'Kim loại nào dẫn điện tốt nhất?','Bạc (Ag)',['Đồng (Cu)','Vàng (Au)','Nhôm (Al)'],'Thứ tự dẫn điện: Ag > Cu > Au > Al.');
+add('hoa',9,12,4,6,()=>{const a=R(1,4)/10,b=R(1,4)/10,m=Math.round((24*a+65*b)*100)/100;return{q:`Hòa tan hoàn toàn ${f(m)} g hỗn hợp Mg và Zn trong dung dịch HCl dư, thu được ${f((a+b)*24.79)} L khí H₂ (điều kiện chuẩn, 24,79 L/mol). Khối lượng Mg trong hỗn hợp là? (Mg = 24; Zn = 65)`,a:24*a,u:'g',w:[65*b,24*b,m/2],h:'Gọi x, y là số mol Mg, Zn: lập hệ theo khối lượng hỗn hợp và số mol H₂.',e:`24x + 65y = ${f(m)}; x + y = ${f(a+b)} ⇒ x = ${f(a)} ⇒ m(Mg) = ${f(24*a)} g`}});
+add('hoa',11,12,3,6,()=>{const n=R(1,6),k=P([.1,.2,.5]);return{q:`Đốt cháy hoàn toàn một alkane thu được ${f(n*k)} mol CO₂ và ${f((n+1)*k)} mol H₂O. Số nguyên tử C trong phân tử alkane là?`,a:n,w:[n+1,2*n,Math.max(1,n-1)],h:'Với alkane: n(alkane) = n(H₂O) − n(CO₂).',e:`n(alkane) = ${f((n+1)*k)} − ${f(n*k)} = ${f(k)} ⇒ số C = ${f(n*k)} : ${f(k)} = ${n}`}});
+add('hoa',10,12,3,6,()=>{const C1=P([1,2,5]),V1=P([50,100,200]),C2=P([.5,.25,.1]).valueOf(),V2=C1*V1/C2;return{q:`Cần thêm bao nhiêu mL nước vào ${V1} mL dung dịch HCl ${C1} M để được dung dịch ${f(C2)} M?`,a:V2-V1,u:'mL',w:[V2,V1*C2/C1],h:'Pha loãng: số mol chất tan không đổi, C₁V₁ = C₂V₂.',e:`V₂ = ${C1}·${V1} : ${f(C2)} = ${f(V2)} mL ⇒ thêm ${f(V2-V1)} mL nước`}});
+add('hoa',11,12,4,6,()=>{const a=R(1,3),k=R(1,3);return{q:`Dung dịch HCl có pH = ${a}. Pha loãng dung dịch gấp ${f(10**k)} lần thì pH mới là?`,a:a+k,w:[a*10**k,a,Math.max(0,a-k)],h:'Pha loãng 10ᵏ lần thì [H⁺] giảm 10ᵏ lần.',e:`[H⁺] = 10${sup(-a)} : 10${sup(k)} = 10${sup(-(a+k))} ⇒ pH = ${a+k}`}});
+
+/* ---------- NGỮ VĂN / TIẾNG VIỆT ---------- */
+const AU=[['Dế Mèn phiêu lưu ký','Tô Hoài',4,0],['Bánh trôi nước','Hồ Xuân Hương',7,0],['Nhớ rừng','Thế Lữ',8,0],['Chiếu dời đô','Lý Công Uẩn',8,1],['Hịch tướng sĩ','Trần Quốc Tuấn',8,1],['Lão Hạc','Nam Cao',8,0],['Tắt đèn','Ngô Tất Tố',8,0],['Đồng chí','Chính Hữu',9,0],['Bếp lửa','Bằng Việt',9,0],['Ánh trăng','Nguyễn Duy',9,0],['Bài thơ về tiểu đội xe không kính','Phạm Tiến Duật',9,1],['Mùa xuân nho nhỏ','Thanh Hải',9,1],['Sang thu','Hữu Thỉnh',9,1],['Chiếc lược ngà','Nguyễn Quang Sáng',9,1],['Làng','Kim Lân',9,0],['Truyện Kiều','Nguyễn Du',9,0],['Bình Ngô đại cáo','Nguyễn Trãi',10,0],['Chí Phèo','Nam Cao',11,0],['Hai đứa trẻ','Thạch Lam',11,0],['Chữ người tử tù','Nguyễn Tuân',11,1],['Tràng giang','Huy Cận',11,1],['Vội vàng','Xuân Diệu',11,1],['Đây thôn Vĩ Dạ','Hàn Mặc Tử',11,1],['Tây Tiến','Quang Dũng',12,0],['Việt Bắc','Tố Hữu',12,0],['Sóng','Xuân Quỳnh',12,0],['Vợ nhặt','Kim Lân',12,1],['Vợ chồng A Phủ','Tô Hoài',12,1],['Người lái đò sông Đà','Nguyễn Tuân',12,1],['Ai đã đặt tên cho dòng sông?','Hoàng Phủ Ngọc Tường',12,2],['Rừng xà nu','Nguyễn Trung Thành',12,2],['Những đứa con trong gia đình','Nguyễn Thi',12,2],['Chiếc thuyền ngoài xa','Nguyễn Minh Châu',12,2],['Đất Nước (trích "Mặt đường khát vọng")','Nguyễn Khoa Điềm',12,2]];
+add('van',4,12,0,6,(g,L)=>{const pool=AU.filter(x=>g>=x[2]&&L>=x[3]);const it=P(pool.length?pool:AU);if(L>=3&&Math.random()<.5){const ws=shuffle(AU.filter(x=>x[1]!==it[1]&&x[2]<=Math.max(g,9))).slice(0,3).map(x=>x[0]);return{q:`Tác phẩm nào sau đây là của ${it[1]}?`,a:it[0],w:ws,h:'Nhớ lại phong cách và đề tài quen thuộc của tác giả.',e:`“${it[0]}” — ${it[1]}.`}}const ws=shuffle([...new Set(AU.map(x=>x[1]).filter(a=>a!==it[1]))]).slice(0,3);return{q:`Tác phẩm “${it[0]}” là của tác giả nào?`,a:it[1],w:ws,h:'Nhớ lại tác giả và hoàn cảnh sáng tác của tác phẩm.',e:`“${it[0]}” — ${it[1]}.`}});
+const DEV=[['Trẻ em như búp trên cành','So sánh',3],['Ông trời mặc áo giáp đen\nRa trận','Nhân hóa',3],['Cây dừa xanh tỏa nhiều tàu\nDang tay đón gió, gật đầu gọi trăng','Nhân hóa',3],['Lỗ mũi mười tám gánh lông\nChồng yêu chồng bảo râu rồng trời cho','Nói quá',5],['Ngày ngày mặt trời đi qua trên lăng\nThấy một mặt trời trong lăng rất đỏ','Ẩn dụ',6],['Thuyền về có nhớ bến chăng\nBến thì một dạ khăng khăng đợi thuyền','Ẩn dụ',6],['Áo chàm đưa buổi phân li\nCầm tay nhau biết nói gì hôm nay','Hoán dụ',7],['Bàn tay ta làm nên tất cả\nCó sức người sỏi đá cũng thành cơm','Hoán dụ',7],['Bác Dương thôi đã thôi rồi\nNước mây man mác ngậm ngùi lòng ta','Nói giảm, nói tránh',7],['Nhớ sao lớp học i tờ\nĐồng khuya đuốc sáng những giờ liên hoan\nNhớ sao ngày tháng cơ quan','Điệp ngữ',7],['Mặt trời xuống biển như hòn lửa','So sánh',8]];
+const DEVN=['So sánh','Nhân hóa','Ẩn dụ','Hoán dụ','Nói quá','Nói giảm, nói tránh','Điệp ngữ','Liệt kê'];
+add('van',3,12,1,6,g=>{const pool=DEV.filter(x=>g>=x[2]);const it=P(pool);return{q:`Câu thơ sau sử dụng biện pháp tu từ nào nổi bật?\n“${it[0]}”`,a:it[1],w:shuffle(DEVN.filter(x=>x!==it[1]&&(g>=6||['So sánh','Nhân hóa','Nói quá','Điệp ngữ'].includes(x)))),h:'Xem từ ngữ được dùng theo nghĩa nào: so sánh trực tiếp, gọi tên khác, hay gán đặc điểm của người cho vật?',e:`Biện pháp: ${it[1]}.`}});
+const GEN=[['Thánh Gióng','Truyền thuyết'],['Sơn Tinh, Thủy Tinh','Truyền thuyết'],['Sọ Dừa','Cổ tích'],['Thạch Sanh','Cổ tích'],['Ếch ngồi đáy giếng','Ngụ ngôn'],['Thầy bói xem voi','Ngụ ngôn'],['Treo biển','Truyện cười'],['Lợn cưới, áo mới','Truyện cười']];
+add('van',6,9,0,3,()=>{const [t,a]=P(GEN);return{q:`Truyện “${t}” thuộc thể loại nào của văn học dân gian?`,a,w:['Truyền thuyết','Cổ tích','Ngụ ngôn','Truyện cười'].filter(x=>x!==a),h:'Truyền thuyết gắn với lịch sử; cổ tích có yếu tố kỳ ảo; ngụ ngôn mượn chuyện để răn dạy; truyện cười gây tiếng cười.',e:`“${t}” là ${a.toLowerCase()}.`}});
+const CHR=[['chị Dậu','Tắt đèn',8],['ông Hai','Làng',9],['bé Thu','Chiếc lược ngà',9],['Thúy Kiều','Truyện Kiều',9],['Huấn Cao','Chữ người tử tù',11],['Bá Kiến','Chí Phèo',11],['Liên','Hai đứa trẻ',11],['Tràng','Vợ nhặt',12],['Mị','Vợ chồng A Phủ',12],['Tnú','Rừng xà nu',12],['Việt','Những đứa con trong gia đình',12],['Phùng','Chiếc thuyền ngoài xa',12]];
+add('van',8,12,2,6,g=>{const pool=CHR.filter(x=>g>=x[2]);const it=P(pool);return{q:`Nhân vật ${it[0]} xuất hiện trong tác phẩm nào?`,a:it[1],w:shuffle(CHR.filter(x=>x[1]!==it[1]).map(x=>x[1])),h:'Nhớ lại cốt truyện và nhân vật chính của tác phẩm.',e:`${it[0]} — “${it[1]}”.`}});
+st1('van',1,1,0,1,'Vần trong tiếng “hoa” là?','oa',['ho','a','hoa'],'Tiếng gồm âm đầu, vần và thanh.');
+st1('van',1,2,0,2,'Từ nào viết đúng chính tả?','quyển sách',['quiển sách','quyển xách','quyễn sách'],'Chú ý “qu” luôn đi với “y”, và “sách” viết bằng “s”.');
+st1('van',1,2,0,2,'Từ nào trái nghĩa với “cao”?','thấp',['to','dài','lớn'],'Từ trái nghĩa có nghĩa ngược nhau.');
+st1('van',1,3,0,2,'Từ nào viết đúng chính tả?','hoa sen',['hoa xen','xoa sen','hoa sén'],'Tên loài hoa này viết bằng “s”.');
+st1('van',2,3,0,2,'Từ nào chỉ hoạt động?','chạy',['bàn','đẹp','xanh'],'Từ chỉ hoạt động trả lời câu hỏi “làm gì?”.');
+st1('van',2,4,0,2,'Từ nào chỉ đặc điểm?','chăm chỉ',['học bài','quyển vở','cô giáo'],'Từ chỉ đặc điểm trả lời câu hỏi “thế nào?”.');
+st1('van',2,4,1,3,'Câu “Mẹ em là giáo viên.” thuộc kiểu câu nào?','Ai là gì?',['Ai làm gì?','Ai thế nào?','Câu cảm thán'],'Bộ phận thứ hai trả lời câu hỏi “là gì?”.');
+st1('van',3,5,0,2,'Từ nào đồng nghĩa với “chăm chỉ”?','siêng năng',['lười biếng','thông minh','nhanh nhẹn'],'Từ đồng nghĩa có nghĩa giống hoặc gần giống nhau.');
+st1('van',3,5,0,2,'Dấu câu nào đặt cuối câu hỏi?','Dấu chấm hỏi (?)',['Dấu chấm (.)','Dấu phẩy (,)','Dấu hai chấm (:)'],'Câu hỏi dùng để hỏi.');
+st1('van',4,5,0,2,'Từ nào là từ láy?','lung linh',['học hành','bàn ghế','nhà cửa'],'Từ láy có các tiếng lặp lại âm hoặc vần.');
+st1('van',4,6,1,3,'Từ nào là từ ghép?','xe đạp',['long lanh','xinh xắn','lấp lánh'],'Từ ghép có các tiếng đều có nghĩa, ghép lại với nhau.');
+st1('van',4,5,1,3,'Chủ ngữ trong câu “Những chú chim sẻ ríu rít trên cành.” là?','Những chú chim sẻ',['ríu rít','trên cành','chim sẻ ríu rít'],'Chủ ngữ trả lời câu hỏi “Ai? / Con gì?”.');
+st1('van',5,5,2,4,'Cặp quan hệ từ trong câu “Vì trời mưa nên em ở nhà.” là?','Vì … nên',['trời … mưa','em … ở','ở … nhà'],'Quan hệ từ nối các vế câu, chỉ quan hệ nguyên nhân – kết quả.');
+st1('van',6,8,0,2,'Từ Hán Việt nào có nghĩa là “sông núi”?','giang sơn',['thiên địa','phụ mẫu','huynh đệ'],'“Giang” là sông, “sơn” là núi.');
+st1('van',6,12,1,4,'Trong thể thơ lục bát, câu lục có mấy tiếng?','6',['7','8','5'],'“Lục” nghĩa là sáu, “bát” nghĩa là tám.');
+st1('van',7,12,2,5,'Bài thơ thất ngôn bát cú Đường luật có bao nhiêu câu?','8',['4','6','7'],'“Bát cú” nghĩa là tám câu.');
+st1('van',9,12,1,4,'“Truyện Kiều” được viết theo thể thơ nào?','Lục bát',['Song thất lục bát','Thất ngôn bát cú','Thơ tự do'],'Thể thơ dân tộc với cặp câu 6 – 8.');
+st1('van',10,12,2,5,'“Bình Ngô đại cáo” được viết theo thể loại nào?','Cáo',['Hịch','Chiếu','Phú'],'Tên tác phẩm đã chứa tên thể loại.');
+st1('van',6,12,2,5,'Thao tác lập luận dùng dẫn chứng xác thực để làm sáng tỏ một vấn đề là?','Chứng minh',['Giải thích','Bình luận','So sánh'],'Thao tác này trả lời câu hỏi “có đúng như vậy không?” bằng bằng chứng.');
+
+/* ---------- TƯ DUY ---------- */
+const seqQ=(xs,ans,rule,h)=>({q:`Tìm số tiếp theo của dãy:\n${xs.map(f).join(', ')}, ?`,a:ans,w:[ans+1,ans-1,ans+2],h,e:`Quy luật: ${rule}. Số tiếp theo là ${f(ans)}.`});
+add('iq',1,12,0,2,(g,L)=>{const a=R(1,g*5),d=R(1,2+g)*(L>=2&&g>3&&Math.random()<.4?-1:1);const xs=[0,1,2,3].map(i=>a+i*d);return seqQ(xs,a+4*d,`mỗi số ${d>0?'cộng thêm '+d:'bớt đi '+(-d)}`,'Xem hai số liền nhau hơn kém nhau bao nhiêu.')});
+add('iq',3,12,1,3,(g,L)=>{const a=R(1,5),r=L>=2?P([2,3,4]):P([2,3]);const xs=[0,1,2,3].map(i=>a*r**i);return seqQ(xs,a*r**4,`mỗi số gấp ${r} lần số trước`,'Thử chia số sau cho số trước.')});
+add('iq',4,12,2,4,(g,L)=>{const s=R(1,6),cube=L>=3&&Math.random()<.5;const xs=[0,1,2,3].map(i=>cube?(s+i)**3:(s+i)**2);return seqQ(xs,cube?(s+4)**3:(s+4)**2,cube?'các lập phương liên tiếp':'các số chính phương liên tiếp','Các số này có phải là bình phương (hoặc lập phương) của số nào không?')});
+add('iq',3,12,2,5,()=>{const xs=[R(1,5),R(1,6)];for(let i=0;i<3;i++)xs.push(xs[xs.length-1]+xs[xs.length-2]);return seqQ(xs,xs[3]+xs[4],'mỗi số bằng tổng hai số đứng trước','Thử cộng hai số liền trước.')});
+add('iq',5,12,3,6,()=>{const a=R(1,9),d=R(2,6),b=R(20,40),e=-R(1,4);const xs=[a,b,a+d,b+e,a+2*d,b+2*e];return seqQ(xs,a+3*d,`hai dãy xen kẽ: ${a}, ${a+d}, ${a+2*d}… (cộng ${d}) và ${b}, ${b+e}… (bớt ${-e})`,'Tách các số ở vị trí lẻ và vị trí chẵn thành hai dãy riêng.')});
+add('iq',5,12,3,6,()=>{const a=R(1,10),d=R(1,4),e=R(1,3);const xs=[a];let k=d;for(let i=0;i<4;i++){xs.push(xs[i]+k);k+=e}return seqQ(xs,xs[4]+k,`khoảng cách giữa hai số tăng dần thêm ${e} mỗi bước`,'Viết ra các hiệu số liên tiếp, rồi xét hiệu của các hiệu.')});
+add('iq',6,12,4,6,()=>{const a=R(1,5),k=P([2,3]),c=P([-2,-1,1,2,3]);const xs=[a];for(let i=0;i<3;i++)xs.push(xs[i]*k+c);return seqQ(xs,xs[3]*k+c,`mỗi số bằng số trước nhân ${k} rồi ${c>0?'cộng '+c:'trừ '+(-c)}`,'Thử nhân số trước với một số rồi điều chỉnh thêm.')});
+st1('iq',1,4,0,2,'Chim : bay = Cá : ?','bơi',['ăn','ngủ','nhảy'],'Mỗi con vật di chuyển bằng cách nào?');
+st1('iq',1,4,0,2,'Từ nào khác loại: Táo, Cam, Cà rốt, Nho?','Cà rốt',['Táo','Cam','Nho'],'Ba thứ là quả, một thứ là củ.');
+st1('iq',1,3,0,1,'Hình vuông có mấy cạnh?','4',['3','5','6'],'Đếm các cạnh của hình.');
+st1('iq',2,5,0,2,'Số lớn nhất có hai chữ số là?','99',['98','100','90'],'100 có ba chữ số.');
+st1('iq',2,6,1,3,'Bác sĩ : bệnh viện = Giáo viên : ?','trường học',['bệnh nhân','sách vở','bảng đen'],'Mỗi người làm việc ở đâu?');
+st1('iq',2,6,1,3,'“Hôm qua của ngày mai” là thứ Tư. Hôm nay là thứ mấy?','Thứ Tư',['Thứ Ba','Thứ Năm','Thứ Sáu'],'Hôm qua của ngày mai chính là hôm nay.');
+st1('iq',3,8,1,3,'Tháng nào trong năm có 28 ngày?','Tất cả các tháng',['Tháng 2','Tháng 2 năm nhuận','Không tháng nào'],'Đọc kỹ: “có 28 ngày”, không phải “chỉ có 28 ngày”.');
+st1('iq',3,8,2,4,'Bố của Nam có 4 người con: Xuân, Hạ, Thu và ai?','Nam',['Đông','Hè','Mai'],'Đọc lại câu hỏi: đây là bố của ai?');
+st1('iq',3,9,2,4,'Con ốc sên leo cột cao 10 m: ban ngày leo được 3 m, ban đêm tụt 2 m. Sau bao nhiêu ngày ốc lên tới đỉnh?','8 ngày',['10 ngày','7 ngày','9 ngày'],'Ngày cuối cùng ốc leo tới đỉnh luôn và không tụt nữa.','Sau 7 ngày đêm ốc ở độ cao 7 m; ngày thứ 8 leo thêm 3 m là tới đỉnh.');
+st1('iq',4,9,2,4,'Một viên gạch nặng 1 kg cộng nửa viên gạch. Viên gạch nặng bao nhiêu?','2 kg',['1,5 kg','1 kg','3 kg'],'Nửa viên gạch nặng 1 kg.','Nửa viên = 1 kg nên cả viên = 2 kg.');
+st1('iq',4,10,3,5,'Bèo mỗi ngày phủ gấp đôi diện tích hôm trước và phủ kín hồ vào ngày thứ 30. Ngày thứ mấy bèo phủ nửa hồ?','Ngày 29',['Ngày 15','Ngày 20','Ngày 28'],'Nghĩ ngược lại từ ngày 30.');
+st1('iq',5,12,3,5,'Lúc 3 giờ 15 phút, góc giữa kim giờ và kim phút là?','7,5°',['0°','15°','22,5°'],'Kim giờ cũng di chuyển khi kim phút chạy.','Kim giờ ở 90° + 15·0,5° = 97,5°, kim phút ở 90° ⇒ 7,5°.');
+st1('iq',5,12,3,5,'Gấp đôi tờ giấy dày 0,1 mm liên tiếp 10 lần, xấp giấy dày khoảng?','102,4 mm',['1 mm','2 mm','20,48 mm'],'Mỗi lần gấp, độ dày nhân đôi.','0,1 × 2¹⁰ = 0,1 × 1024 = 102,4 mm.');
+st1('iq',5,12,4,6,'Có 9 viên bi giống hệt nhau, 1 viên nặng hơn. Dùng cân hai đĩa, cần ít nhất mấy lần cân để chắc chắn tìm ra viên đó?','2 lần',['3 lần','4 lần','1 lần'],'Chia thành 3 nhóm bằng nhau.','Cân 3–3: biết nhóm có bi nặng. Lấy nhóm đó cân 1–1 là xong.');
+st1('iq',6,12,4,6,'Có bao nhiêu hình vuông (mọi kích cỡ) trên bàn cờ 8×8?','204',['64','128','196'],'Đếm số hình vuông cạnh 1, cạnh 2, … cạnh 8.','1² + 2² + … + 8² = 204.');
+st1('iq',6,12,4,6,'A nói: “B nói dối.” B nói: “C nói dối.” C nói: “A và B đều nói dối.” Ai nói thật?','Chỉ B',['Chỉ A','Chỉ C','A và C'],'Giả sử C nói thật rồi kiểm tra mâu thuẫn.','Nếu C thật thì A dối ⇒ B thật: mâu thuẫn. Vậy C dối ⇒ B thật ⇒ A dối.');
+st1('iq',7,12,4,6,'Trong một nhóm, cần ít nhất bao nhiêu người để chắc chắn có 2 người sinh cùng tháng?','13',['12','24','2'],'Nguyên lý Dirichlet (chuồng bồ câu).','12 tháng là 12 “chuồng”; 13 người thì chắc chắn có 2 người chung tháng.');
+st1('iq',7,12,5,6,'Ba hộp dán nhãn “Táo”, “Cam”, “Táo và Cam” nhưng nhãn nào cũng sai. Chỉ được lấy 1 quả từ 1 hộp. Nên lấy ở hộp nào để biết hết?','Hộp “Táo và Cam”',['Hộp “Táo”','Hộp “Cam”','Không thể biết'],'Hộp dán nhãn “Táo và Cam” chắc chắn chỉ chứa một loại.','Lấy ra táo thì hộp đó là Táo; hộp nhãn “Cam” phải là hỗn hợp, hộp còn lại là Cam.');
+st1('iq',8,12,5,6,'100 bóng đèn đang tắt. Lượt thứ k (k = 1…100) đảo trạng thái các bóng có số thứ tự chia hết cho k. Cuối cùng có bao nhiêu bóng sáng?','10',['50','1','25'],'Bóng n bị đảo số lần bằng số ước của n.','Chỉ số chính phương có số ước lẻ: 1, 4, 9, …, 100 ⇒ 10 bóng.');
+
+/* ---------- Engine ---------- */
+const SUBJ={toan:'Toán',ly:'Vật lý',hoa:'Hóa học',van:'Ngữ văn',iq:'Tư duy'};
+const LV1=['Cơ bản','Vận dụng','Nâng cao','Thi cấp trường','Thi cấp huyện','Thi cấp tỉnh','Thi quốc gia'];
+const LV2=['Cơ bản','Vận dụng','Nâng cao','Thi cấp trường','Thi cấp tỉnh','Thi quốc gia','Olympic quốc tế'];
+const lvNames=g=>g>=10?LV2:LV1;
+const sName=(s,g)=>s==='van'&&g<=5?'Tiếng Việt':(s==='ly'||s==='hoa')&&g<=9?'KHTN · '+SUBJ[s]:SUBJ[s];
+let lastFn=null;const recent=[];
+const gen=(s,g,L)=>{let c=G[s].filter(x=>g>=x.g0&&g<=x.g1&&L>=x.l0&&L<=x.l1);if(!c.length){const cg=G[s].filter(x=>g>=x.g0&&g<=x.g1);const d=x=>L<x.l0?x.l0-L:L-x.l1;if(cg.length){const m=Math.min(...cg.map(d));c=cg.filter(x=>d(x)===m)}}if(!c.length)c=G[s];let o;for(let t=0;t<10;t++){const pool=c.length>1?c.filter(x=>x!==lastFn):c;const it=P(pool.length?pool:c);try{o=mk(it.fn(g,L));lastFn=it}catch(e){continue}if(o.opts.length>=3&&!recent.includes(o.q))break}recent.push(o.q);if(recent.length>14)recent.shift();return o};
+
+/* ---------- UI ---------- */
+const KEY='coMai.v1';
+let st={g:6,s:'toan',u:{},L:{},k:{},xp:0,n:0,ok:0,best:0};
+let cur=null,answered=false,busy=false,mode='hoi',sample=null,tts=null,ttsOn=false,typing=false,speaking=false,tok=0;
+const chat=[];
+const kk=()=>st.g+'-'+st.s,lv=()=>st.L[kk()]||0,un=()=>st.u[kk()]||0,sk=()=>st.k[kk()]||0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const cm=$('#cm'),bt=$('#btext');
+const upd=()=>cm.classList.toggle('talk',typing||speaking);
+const mood=m=>{cm.dataset.mood=m};
+const speak=t=>{if(ttsOn&&tts)tts.speak(t.slice(0,2000),{language:'vi',voice:'airy'}).catch(()=>{})};
+const say=(t,m='idle')=>{mood(m);const my=++tok;speak(t);if(RM){bt.textContent=t;return}typing=true;upd();let i=0;const step=()=>{if(my!==tok)return;i=Math.min(t.length,i+2);bt.textContent=t.slice(0,i);if(i<t.length)setTimeout(step,20);else{typing=false;upd()}};step()};
+const stream=(t,done)=>{tok++;bt.textContent=t;typing=!done;upd()};
+
+const renderTop=()=>{
+  $('#grades').innerHTML=Array.from({length:12},(_,i)=>`<button class="chip" data-g="${i+1}" aria-pressed="${st.g===i+1}" aria-label="Lớp ${i+1}">${i+1}</button>`).join('');
+  $('#subs').innerHTML=Object.keys(SUBJ).map(s=>{const off=(s==='ly'||s==='hoa')&&st.g<6;return`<button class="sub" data-s="${s}" aria-pressed="${st.s===s}" ${off?'disabled title="Học từ lớp 6"':''}>${s==='van'&&st.g<=5?'Tiếng Việt':SUBJ[s]}</button>`}).join('');
+};
+const renderSide=()=>{
+  const names=lvNames(st.g),u=un(),L=lv(),k=sk();
+  $('#ladder').innerHTML=names.map((n,i)=>({n,i})).reverse().map(({n,i})=>{const tag=i>u?'Khóa':i===L?`<span class="dots">${[0,1,2,3,4].map(j=>`<u class="${j<k?'on':''}"></u>`).join('')}</span>`:i<u?'Đã qua':'Đang mở';return`<li><button class="rung" data-l="${i}" ${i>u?'disabled':''} aria-current="${i===L}"><i>${i+1}</i><span>${n}</span><small>${tag}</small></button></li>`}).join('');
+  $('#xp').textContent=f(st.xp);$('#acc').textContent=`${st.ok}/${st.n}`;$('#best').textContent=st.best;
+};
+const renderQ=()=>{
+  $('#meta').textContent=`Lớp ${st.g} · ${sName(st.s,st.g)} · ${lvNames(st.g)[lv()]}`;
+  $('#src').textContent=cur.src||'';
+  $('#q').textContent=cur.q;
+  $('#opts').innerHTML=cur.opts.map((o,i)=>`<button class="op" data-i="${i}"><b>${'ABCD'[i]}</b><span></span></button>`).join('');
+  [...$('#opts').children].forEach((b,i)=>b.querySelector('span').textContent=cur.opts[i]);
+  $('#ex').hidden=true;$('#next').textContent='Bỏ qua';btnState();
+};
+const btnState=()=>{
+  $('#aiq').hidden=!sample;$('#deep').hidden=!(sample&&answered);
+  $('#aiq').disabled=$('#deep').disabled=$('#send').disabled=busy||!sample;
+  $('#msg').disabled=!sample;
+};
+const newQ=()=>{cur=gen(st.s,st.g,lv());cur.src='';answered=false;renderQ()};
+const NEWL=['Câu mới đây, em đọc kỹ đề nhé.','Mình làm câu tiếp theo nào!','Bình tĩnh suy nghĩ, em làm được mà.','Câu này thú vị lắm, thử xem!'];
+const greet=()=>say(`Chào em! Cô là Cô Mai. Hôm nay mình học ${sName(st.s,st.g)} lớp ${st.g} ở cấp “${lvNames(st.g)[lv()]}”. Em chọn đáp án trên bảng nhé. Đúng 5 câu liên tiếp là được lên cấp cao hơn. Có gì chưa hiểu thì hỏi cô ở khung bên cạnh.`,'happy');
+
+const answer=i=>{
+  if(answered||!cur)return;answered=true;st.n++;
+  const ok=i===cur.a,K=kk(),names=lvNames(st.g);
+  [...$('#opts').children].forEach((b,j)=>{b.disabled=true;if(j===cur.a)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+  if(cur.e){$('#ex').textContent='Lời giải: '+cur.e;$('#ex').hidden=false}
+  $('#next').textContent='Câu tiếp';
+  if(ok){st.ok++;st.xp+=10*(lv()+1);st.k[K]=sk()+1;st.best=Math.max(st.best,st.k[K]);
+    if(st.k[K]>=5&&lv()===un()&&un()<6){st.u[K]=un()+1;st.L[K]=st.u[K];st.k[K]=0;say(`Hoan hô! Em đúng 5 câu liền nên đã mở khóa cấp “${names[st.L[K]]}”. Từ câu tiếp theo, cô ra đề khó hơn nhé!`,'happy')}
+    else{const pr=P(['Chính xác! Em giỏi lắm.','Đúng rồi! Tư duy rất tốt.','Tuyệt vời, cô rất tự hào về em!','Chuẩn luôn! Mình tiếp nhé.']);say(lv()===un()&&un()<6?`${pr} Chuỗi đúng: ${st.k[K]}/5.`:pr,'happy')}}
+  else{st.k[K]=0;say(P(['Chưa đúng rồi, không sao cả.','Sai một chút thôi, mình học từ lỗi sai nhé.','Gần đúng rồi đó!'])+` Đáp án đúng là ${'ABCD'[cur.a]}: ${cur.opts[cur.a]}. Em xem lời giải trên bảng nhé.`,'sad')}
+  save();renderSide();btnState();
+};
+
+const aiErr=e=>{const c=e&&e.code;if(c==='not_granted'){sample=null;$('#ainote').textContent='Cô Mai AI chưa có key Gemini hoặc chưa kích hoạt. Bấm nút ⚙ góc dưới bên phải. Các câu hỏi có sẵn vẫn dùng bình thường.';say('Cô chưa nối được AI. Bố mẹ bấm nút ⚙ để dán key Gemini nhé, em vẫn luyện được với các câu hỏi có sẵn.','idle')}else if(c==='rate_limited')say('Cô hơi bận một chút, em đợi lát rồi thử lại nhé.','idle');else say('Ôi, cô gặp trục trặc nhỏ. Em thử lại sau hoặc làm tiếp câu có sẵn nhé.','sad');btnState()};
+const ask=(p,on)=>sample(p,{cache:false,onText:on?({text})=>on(text):undefined}).then(r=>r.text);
+const ctx=()=>`Bạn đóng vai Cô Mai, một cô giáo người Việt thân thiện, kiên nhẫn, đang dạy học sinh lớp ${st.g}, môn ${sName(st.s,st.g)}, mức luyện tập "${lvNames(st.g)[lv()]}" (thang 7 mức từ cơ bản đến thi học sinh giỏi quốc gia) theo chương trình giáo dục phổ thông 2018 của Việt Nam. Câu hỏi đang trên bảng: "${cur.q}". Các lựa chọn: ${cur.opts.map((o,i)=>'ABCD'[i]+'. '+o).join('; ')}.${answered?` Đáp án đúng: ${'ABCD'[cur.a]}.`:' Học sinh chưa trả lời câu này: đừng nói thẳng đáp án, chỉ gợi mở.'} Xưng "cô", gọi "em". Trả lời bằng tiếng Việt, văn bản thuần, không markdown, không LaTeX (dùng ², √, π, ·). Ngắn gọn, tối đa 120 từ, giải thích từng bước, khuyến khích em tự suy nghĩ, phù hợp lứa tuổi. Nếu em hỏi điều không liên quan việc học, nhẹ nhàng hướng em quay lại bài.`;
+
+$('#aiq').onclick=async()=>{if(!sample||busy)return;busy=true;btnState();say('Cô đang soạn một câu hỏi mới cho em, chờ cô chút nhé…','think');
+  const p=`Hãy soạn 1 câu hỏi trắc nghiệm MỚI môn ${sName(st.s,st.g)} lớp ${st.g}, mức "${lvNames(st.g)[lv()]}" (thang 7 mức: Cơ bản, Vận dụng, Nâng cao, rồi các cấp thi học sinh giỏi từ thấp lên cao), bám chương trình giáo dục phổ thông 2018 của Việt Nam. Ở các mức thi, ra dạng bài giống đề thi học sinh giỏi thật, đòi hỏi tư duy. Câu hỏi phải chính xác, có đúng 1 đáp án đúng trong 4 lựa chọn, đã tự kiểm tra lại lời giải. Khác với câu: "${cur.q}". Tiếng Việt, văn bản thuần, không LaTeX (dùng ², √, π, ·, ×). Chỉ trả về JSON: {"q":"đề bài","opts":["","","",""],"a":chỉ số đáp án đúng 0-3,"h":"gợi ý ngắn không lộ đáp án","e":"lời giải ngắn gọn"}`;
+  try{const t=await ask(p);const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(typeof o.q!=='string'||!Array.isArray(o.opts)||o.opts.length<2||o.opts.length>4||!(o.a>=0&&o.a<o.opts.length))throw{code:'bad'};
+    cur={q:o.q,opts:o.opts.map(String),a:o.a|0,h:String(o.h||''),e:String(o.e||''),src:'Cô Mai vừa soạn bằng AI, có thể có sai sót'};answered=false;busy=false;renderQ();say('Xong rồi! Câu này cô soạn riêng cho em đó.','happy')}
+  catch(e){busy=false;aiErr(e)}btnState()};
+$('#deep').onclick=async()=>{if(!sample||busy)return;busy=true;btnState();mood('think');
+  try{const t=await ask(ctx()+' Hãy giảng kỹ lời giải câu này cho em, chỉ ra chỗ học sinh hay nhầm.',x=>stream(x));stream(t,true);mood('idle');speak(t);chat.push({r:'co',t});addMsg('co',t)}catch(e){aiErr(e)}busy=false;btnState()};
+$('#hint').onclick=async()=>{if(!cur)return;if(cur.h){say('Gợi ý nè: '+cur.h,'think');return}if(!sample||busy)return;busy=true;btnState();mood('think');try{const t=await ask(ctx()+' Cho em một gợi ý ngắn (1–2 câu), không lộ đáp án.',x=>stream(x));stream(t,true);speak(t)}catch(e){aiErr(e)}busy=false;btnState()};
+$('#next').onclick=()=>{newQ();say(P(NEWL),'idle')};
+
+const addMsg=(r,t)=>{const d=document.createElement('div');d.className='msg '+r;d.textContent=t;$('#log').append(d);$('#log').scrollTop=1e6;return d};
+$('#chatf').onsubmit=async e=>{e.preventDefault();const t=$('#msg').value.trim();if(!t||!sample||busy)return;$('#msg').value='';addMsg('hs',t);const tl=addMsg('co','…');busy=true;btnState();mood('idle');
+  const hist=chat.slice(-8).map(m=>(m.r==='hs'?'Học sinh: ':'Cô Mai: ')+m.t).join('\n');chat.push({r:'hs',t});
+  const p=mode==='cham'?`Bạn đóng vai Cô Mai, cô giáo Ngữ văn người Việt. Chấm đoạn văn của học sinh lớp ${st.g} dưới đây theo thang 10 điểm. Trả lời bằng tiếng Việt, văn bản thuần, không markdown, xưng "cô" gọi "em", tối đa 170 từ, gồm: điểm số; 2 điểm làm tốt; 2 điểm cần sửa (chỉ rõ câu, từ cụ thể, kể cả lỗi chính tả); 1 câu viết lại mẫu hay hơn. Đoạn văn:\n"""${t}"""`:`${ctx()}\n${hist?'Đoạn trò chuyện trước:\n'+hist+'\n':''}Học sinh: ${t}\nCô Mai:`;
+  try{const a=await ask(p,x=>{tl.textContent=x;stream(x)});tl.textContent=a;stream(a,true);chat.push({r:'co',t:a});speak(a)}catch(err){tl.textContent='Cô chưa trả lời được, em thử lại nhé.';aiErr(err)}busy=false;btnState()};
+$('#msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&mode==='hoi'){e.preventDefault();$('#chatf').requestSubmit()}});
+document.querySelector('.modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#msg').placeholder=mode==='cham'?'Dán đoạn văn của em vào đây, cô sẽ chấm điểm và góp ý.':'Ví dụ: Cô giải thích vì sao chia cho phân số lại nhân nghịch đảo?';$('#msg').rows=mode==='cham'?5:2;if(mode==='cham')say('Em dán đoạn văn vào khung bên cạnh, cô sẽ chấm trên thang 10 và chỉ cách viết hay hơn nhé.','idle')};
+
+$('#opts').onclick=e=>{const b=e.target.closest('.op');if(b)answer(+b.dataset.i)};
+$('#grades').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;st.g=+b.dataset.g;if((st.s==='ly'||st.s==='hoa')&&st.g<6)st.s='toan';save();renderTop();renderSide();newQ();greet()};
+$('#subs').onclick=e=>{const b=e.target.closest('.sub');if(!b||b.disabled)return;st.s=b.dataset.s;save();renderTop();renderSide();newQ();greet()};
+$('#ladder').onclick=e=>{const b=e.target.closest('.rung');if(!b||b.disabled)return;st.L[kk()]=+b.dataset.l;st.k[kk()]=0;save();renderSide();newQ();say(`Mình chuyển sang cấp “${lvNames(st.g)[lv()]}” nhé. Cố lên em!`,'happy')};
+$('#spk').onclick=()=>{ttsOn=!ttsOn;$('#spk').setAttribute('aria-pressed',ttsOn);if(ttsOn)speak(bt.textContent);else if(tts)tts.stop()};
+document.addEventListener('keydown',e=>{if(e.target.closest('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();const i='abcd'.indexOf(k)>=0?'abcd'.indexOf(k):'1234'.indexOf(k);if(i>=0&&cur&&i<cur.opts.length&&!answered){answer(i);return}if((k==='enter'||k==='n')&&answered&&!e.target.closest('button')){$('#next').click()}});
+
+const start=d=>{
+  let saved=d&&d.st;if(!saved){try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+  if(saved&&typeof saved==='object')st=Object.assign(st,saved);
+  renderTop();renderSide();newQ();greet();btnState();
+  window.claude?.hot?.snapshot?.(()=>({st}));
+  (async()=>{try{sample=await window.claude?.use?.('sample')}catch(e){sample=null}$('#ainote').textContent=sample?'Cô trả lời bằng AI nên đôi khi có thể nhầm; em kiểm tra lại với sách giáo khoa nhé.':'Cô Mai AI chưa sẵn sàng (bấm ⚙ để dán key Gemini). Các câu hỏi có sẵn vẫn dùng bình thường.';btnState()})();
+  const webTts=()=>('speechSynthesis' in window)?{speak:t=>new Promise(res=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';const v=speechSynthesis.getVoices().find(x=>/^vi/i.test(x.lang));if(v)u.voice=v;u.onstart=()=>{speaking=true;upd()};u.onend=u.onerror=()=>{speaking=false;upd();res()};speechSynthesis.speak(u)}),stop:()=>{speechSynthesis.cancel();speaking=false;upd()}}:null;
+  const inClaude=!!window.claude?.use;
+  if(!inClaude){tts=webTts();if(tts)$('#spk').hidden=false;$('#chatp').hidden=true}
+  else(async()=>{try{tts=await window.claude.use('tts')}catch(e){tts=null}if(tts){$('#spk').hidden=false;tts.onState(({state})=>{speaking=state==='speaking';upd()})}else{tts=webTts();if(tts)$('#spk').hidden=false}})();
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
